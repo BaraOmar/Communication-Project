@@ -581,6 +581,46 @@ namespace CommunicationProject.Migrations
                     b.ToTable("MuxTypeCards");
                 });
 
+            modelBuilder.Entity("CommunicationProject.Models.PathEndpoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CustomerConnectionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("E1Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MuxPortId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("E1Id")
+                        .IsUnique();
+
+                    b.HasIndex("MuxPortId")
+                        .IsUnique();
+
+                    b.HasIndex("CustomerConnectionId", "Role")
+                        .IsUnique();
+
+                    b.ToTable("PathEndpoints", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PathEndpoints_Role", "[Role] IN ('Source', 'Destination')");
+                        });
+                });
+
             modelBuilder.Entity("CommunicationProject.Models.SdhLinkCard", b =>
                 {
                     b.Property<Guid>("Id")
@@ -985,6 +1025,33 @@ namespace CommunicationProject.Migrations
                     b.Navigation("MuxType");
                 });
 
+            modelBuilder.Entity("CommunicationProject.Models.PathEndpoint", b =>
+                {
+                    b.HasOne("CommunicationProject.Models.CustomerConnection", "CustomerConnection")
+                        .WithMany("Endpoints")
+                        .HasForeignKey("CustomerConnectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CommunicationProject.Models.E1", "E1")
+                        .WithMany()
+                        .HasForeignKey("E1Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CommunicationProject.Models.MuxPort", "MuxPort")
+                        .WithMany()
+                        .HasForeignKey("MuxPortId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CustomerConnection");
+
+                    b.Navigation("E1");
+
+                    b.Navigation("MuxPort");
+                });
+
             modelBuilder.Entity("CommunicationProject.Models.SdhLinkCard", b =>
                 {
                     b.HasOne("CommunicationProject.Models.CommunicationLink", "Link")
@@ -1095,6 +1162,8 @@ namespace CommunicationProject.Migrations
 
             modelBuilder.Entity("CommunicationProject.Models.CustomerConnection", b =>
                 {
+                    b.Navigation("Endpoints");
+
                     b.Navigation("Segments");
                 });
 

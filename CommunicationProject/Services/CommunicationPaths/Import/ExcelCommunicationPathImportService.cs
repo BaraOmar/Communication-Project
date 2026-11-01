@@ -435,6 +435,13 @@ public sealed partial class ExcelCommunicationPathImportService
             return false;
         }
 
+        if (await _context.PathEndpoints.AnyAsync(endpoint =>
+        ids.Contains(endpoint.E1Id), ct))
+        {
+            throw new InvalidDataException(
+                "A selected E1 is already assigned as a physical source or destination.");
+        }
+
         // New circuits require available, unassigned endpoints.
         if (exactMatches.Count > 0 ||
             hasExternalJoin ||

@@ -1,0 +1,493 @@
+﻿@model CommunicationProject.ViewModels.PathEndpointPageViewModel
+@using CommunicationProject.ViewModels
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Start / End Path";
+
+    var initial = JsonSerializer.Serialize(new
+    {
+        operation = (int)(Model.Operation ?? PathEndpointOperation.StartNew),
+        customerConnectionId = Model.CustomerConnectionId?.ToString(),
+        siteId = Model.SiteId,
+        muxId = Model.MuxId?.ToString(),
+        resourceKey = Model.ResourceKey,
+        e1Id = Model.E1Id?.ToString(),
+        ltuPortId = Model.LtuPortId?.ToString(),
+        physicalStmNumber = Model.PhysicalStmNumber
+    });
+}
+
+<div class="container path-endpoints-page py-4">
+    <h1>Start / End Path</h1>
+    <p>
+        Connect the path's endpoint E1 to an LTU card and port
+        on that site's installed MUX.
+    </p>
+    <form asp-action="Index" method="post" id="endpointForm">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"
+             class="text-danger mb-3"></div>
+
+        <p id="optionsError" class="text-danger" role="alert"></p>
+
+        <div class="mb-3">
+            <label asp-for="Operation" class="form-label"></label>
+            <select asp-for="Operation"
+                    asp-items="Html.GetEnumSelectList<PathEndpointOperation>()"
+                    class="form-select"></select>
+        </div>
+
+        <section id="existingFields" hidden>
+            <div class="mb-3">
+                <label asp-for="CustomerConnectionId"
+                       class="form-label"></label>
+                <select asp-for="CustomerConnectionId"
+                        asp-items="Model.ConnectionOptions"
+                        class="form-select">
+                    <option value="">Select customer path</option>
+                </select>
+            </div>
+
+            <label class="form-label">Endpoint STM / E1</label>
+            <p id="endpointDescription">@Model.EndpointDescription</p>
+        </section>
+
+        <section id="newFields">
+            <div class="mb-3">
+                <label asp-for="CustomerName" class="form-label"></label>
+                <input asp-for="CustomerName"
+                       maxlength="200" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SiteId" class="form-label"></label>
+                <select asp-for="SiteId"
+                        asp-items="Model.SiteOptions"
+                        class="form-select">
+                    <option value="">Select source site</option>
+                </select>
+            </div>
+        </section>
+
+        <div class="mb-3">
+            <label asp-for="MuxId" class="form-label"></label>
+            <select asp-for="MuxId"
+                    asp-items="Model.MuxOptions"
+                    class="form-select">
+                <option value="">Select MUX</option>
+            </select>
+        </div>
+
+        <section id="transportFields">
+            <div class="mb-3">
+                <label asp-for="ResourceKey" class="form-label"></label>
+                <select asp-for="ResourceKey" class="form-select" disabled>
+                    <option value="">Select outgoing resource</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="E1Id" class="form-label"></label>
+                <select asp-for="E1Id" class="form-select" disabled>
+                    <option value="">Select E1 / port</option>
+                </select>
+            </div>
+        </section>
+
+        <section id="physicalFields" hidden>
+            <div class="mb-3">
+                <label asp-for="PhysicalStmNumber"
+                       class="form-label"></label>
+                <select asp-for="PhysicalStmNumber"
+                        class="form-select" disabled>
+                    <option value="">Select physical VC4</option>
+                </select>
+            </div>
+        </section>
+
+        <div class="mb-3">
+            <label asp-for="LtuPortId" class="form-label"></label>
+            <select asp-for="LtuPortId" class="form-select" disabled>
+                <option value="">Select LTU card / port</option>
+            </select>
+        </div>
+
+        <p id="selectionHint" class="text-muted"></p>
+
+        <button type="submit" id="saveEndpoint"
+                class="btn btn-primary" disabled>
+            Save
+        </button>
+
+        <a asp-controller="SearchPath" asp-action="Index"
+           class="btn btn-outline-secondary">
+            Search Path
+        </a>
+    </form>
+</div>
+
+
+<style>
+    .path-endpoints-page {
+        --endpoint-blue: #17365a;
+        --endpoint-gold: #bca565;
+        max-width: 1000px;
+        padding-top: 28px;
+        padding-bottom: 40px;
+        color: var(--endpoint-blue);
+    }
+
+        .path-endpoints-page h1,
+        .path-endpoints-page h2 {
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .path-endpoints-page form {
+            background: #fff;
+            border: 1px solid #e4e9f0;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 8px 28px rgba(23, 54, 90, .06);
+        }
+
+        .path-endpoints-page label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
+        .path-endpoints-page .form-control,
+        .path-endpoints-page .form-select {
+            min-height: 44px;
+            border: 1px solid #dce3eb;
+            border-radius: 9px;
+            color: var(--endpoint-blue);
+            background-color: #fff;
+        }
+
+            .path-endpoints-page .form-control:focus,
+            .path-endpoints-page .form-select:focus {
+                border-color: var(--endpoint-gold);
+                box-shadow: 0 0 0 3px rgba(188, 165, 101, .18);
+            }
+
+            .path-endpoints-page .form-control:disabled,
+            .path-endpoints-page .form-select:disabled {
+                background-color: #f5f7fa;
+                color: #8290a1;
+                cursor: not-allowed;
+            }
+
+        .path-endpoints-page #endpointDescription {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-left: 3px solid var(--endpoint-gold);
+            border-radius: 6px;
+            background: #faf8f1;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+            .path-endpoints-page #endpointDescription:empty {
+                display: none;
+            }
+
+        .path-endpoints-page #selectionHint {
+            margin-top: 14px;
+            color: #748296;
+            font-size: .875rem;
+        }
+
+        .path-endpoints-page #optionsError,
+        .path-endpoints-page .field-validation-error,
+        .path-endpoints-page .validation-summary-errors {
+            color: #b42318;
+            font-size: .875rem;
+        }
+
+        .path-endpoints-page .input-validation-error {
+            border-color: #d64545;
+        }
+
+        .path-endpoints-page .validation-summary-valid {
+            display: none;
+        }
+
+        .path-endpoints-page .btn {
+            border-radius: 9px;
+            padding: 10px 20px;
+            font-weight: 600;
+        }
+
+        .path-endpoints-page #saveEndpoint {
+            background-color: var(--endpoint-blue);
+            border-color: var(--endpoint-blue);
+            color: #fff;
+        }
+
+            .path-endpoints-page #saveEndpoint:hover:not(:disabled) {
+                background-color: #244c78;
+                border-color: #244c78;
+            }
+
+            .path-endpoints-page #saveEndpoint:disabled {
+                opacity: .5;
+                cursor: not-allowed;
+            }
+
+    @@media (max-width: 576px) {
+        .path-endpoints-page {
+            padding-top: 16px;
+        }
+
+            .path-endpoints-page form {
+                padding: 18px;
+                border-radius: 12px;
+            }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const initial = @Html.Raw(initial);
+            const element = id => document.getElementById(id);
+
+            const operation = element("Operation");
+            const connection = element("CustomerConnectionId");
+            const customer = element("CustomerName");
+            const site = element("SiteId");
+            const mux = element("MuxId");
+            const resource = element("ResourceKey");
+            const e1 = element("E1Id");
+            const physical = element("PhysicalStmNumber");
+            const ltu = element("LtuPortId");
+            const save = element("saveEndpoint");
+            const error = element("optionsError");
+            const hint = element("selectionHint");
+
+            let version = 0;
+            let busy = false;
+            let endpointReady = false;
+            let isTellab = false;
+
+            function populate(select, items, placeholder, selected = "") {
+                select.replaceChildren(new Option(placeholder, ""));
+
+                for (const item of items || [])
+                    select.add(new Option(item.text, String(item.value)));
+
+                const value = String(selected ?? "");
+                select.value = [...select.options]
+                    .some(option => option.value === value) ? value : "";
+
+                select.disabled = !(items || []).length;
+            }
+
+            function updateReady() {
+                const startNew = operation.value === "1";
+                const needsPhysical = isTellab && endpointReady;
+
+                physical.disabled = !needsPhysical;
+                physical.required = needsPhysical;
+
+                ltu.disabled = !endpointReady ||
+                    ltu.options.length < 2 ||
+                    (needsPhysical && !physical.value);
+
+                save.disabled = busy || !endpointReady ||
+                    !mux.value || !ltu.value ||
+                    (needsPhysical && !physical.value) ||
+                    (startNew
+                        ? !customer.value.trim() || !resource.value || !e1.value
+                        : !connection.value);
+            }
+
+            async function refresh(overrides = {}) {
+                const state = {
+                    operation: operation.value,
+                    customerConnectionId: connection.value,
+                    siteId: site.value,
+                    muxId: mux.value,
+                    resourceKey: resource.value,
+                    e1Id: e1.value,
+                    ltuPortId: ltu.value,
+                    physicalStmNumber: physical.value,
+                    ...overrides
+                };
+
+                const request = ++version;
+                const startNew = String(state.operation) === "1";
+
+                element("newFields").hidden = !startNew;
+                element("existingFields").hidden = startNew;
+                element("transportFields").hidden = !startNew;
+
+                customer.disabled = !startNew;
+                customer.required = startNew;
+                site.disabled = !startNew;
+                site.required = startNew;
+                connection.disabled = startNew;
+                connection.required = !startNew;
+
+                resource.disabled = true;
+                e1.disabled = true;
+                physical.disabled = true;
+                ltu.disabled = true;
+
+                busy = true;
+                endpointReady = false;
+                error.textContent = "";
+                hint.textContent = "Loading options...";
+                updateReady();
+
+                const query = new URLSearchParams();
+
+                for (const key of [
+                    "operation", "customerConnectionId", "siteId",
+                    "muxId", "resourceKey", "e1Id"
+                ]) {
+                    const value = state[key];
+
+                    if (value !== null && value !== undefined && value !== "")
+                        query.set(key, String(value));
+                }
+
+                try {
+                    const response = await fetch(
+                        '@Url.Action("GetOptions", "PathEndpoints")' +
+                        "?" + query);
+
+                    const data = await response.json();
+
+                    if (request !== version)
+                        return;
+
+                    if (!response.ok)
+                        throw new Error(data.message || "Unable to load options.");
+
+                    populate(connection, data.connections,
+                        "Select customer path", state.customerConnectionId);
+
+                    connection.disabled = startNew;
+                    element("endpointDescription").textContent =
+                        data.endpointDescription || "";
+
+                    populate(mux, data.muxes, "Select MUX", data.muxId);
+
+                    populate(resource, data.resources,
+                        "Select outgoing resource", data.resourceKey);
+
+                    populate(e1, data.e1s,
+                        "Select E1 / port", startNew ? data.e1Id : "");
+
+                    if (!startNew) {
+                        resource.disabled = true;
+                        e1.disabled = true;
+                    }
+
+                    endpointReady = Boolean(data.e1Id);
+                    isTellab = Boolean(data.isTellab);
+
+                    element("physicalFields").hidden =
+                        !isTellab || !endpointReady;
+
+                    const physicalOptions =
+                        (data.physicalStmNumbers || []).map(number => ({
+                            value: number,
+                            text: `VC4 ${Number(number) - 1}`
+                        }));
+
+                    const assignedPhysical =
+                        data.assignedPhysicalStmNumber == null
+                            ? ""
+                            : String(data.assignedPhysicalStmNumber);
+
+                    populate(physical, physicalOptions,
+                        "Select physical VC4",
+                        assignedPhysical || state.physicalStmNumber);
+
+                    if (assignedPhysical) {
+                        [...physical.options].forEach(option => {
+                            option.disabled = Boolean(option.value) &&
+                                option.value !== assignedPhysical;
+                        });
+                    }
+
+                    populate(ltu, data.ltuPorts,
+                        "Select LTU card / port",
+                        data.assignedLtuPortId || state.ltuPortId);
+
+                    hint.textContent = !data.muxes.length
+                        ? "No eligible LTU-capable MUX is available for this endpoint."
+                        : !endpointReady
+                            ? startNew
+                                ? "Select an outgoing resource and channel."
+                                : "Select an existing customer path."
+                            : !data.ltuPorts.length
+                                ? "No compatible LTU ports are available."
+                                : "Select the physical endpoint assignment.";
+                }
+                catch (problem) {
+                    if (request !== version)
+                        return;
+
+                    error.textContent = problem.message;
+                    hint.textContent = "";
+                    endpointReady = false;
+                }
+                finally {
+                    if (request === version) {
+                        busy = false;
+                        updateReady();
+                    }
+                }
+            }
+
+            operation.addEventListener("change", () => refresh({
+                customerConnectionId: "",
+                siteId: "",
+                muxId: "",
+                resourceKey: "",
+                e1Id: "",
+                ltuPortId: "",
+                physicalStmNumber: ""
+            }));
+
+            connection.addEventListener("change", () => refresh({
+                muxId: "", resourceKey: "", e1Id: "",
+                ltuPortId: "", physicalStmNumber: ""
+            }));
+
+            site.addEventListener("change", () => refresh({
+                muxId: "", resourceKey: "", e1Id: "",
+                ltuPortId: "", physicalStmNumber: ""
+            }));
+
+            mux.addEventListener("change", () => refresh({
+                resourceKey: "", e1Id: "",
+                ltuPortId: "", physicalStmNumber: ""
+            }));
+
+            resource.addEventListener("change", () => refresh({
+                e1Id: "", ltuPortId: "", physicalStmNumber: ""
+            }));
+
+            e1.addEventListener("change", () => refresh({
+                ltuPortId: "", physicalStmNumber: ""
+            }));
+
+            physical.addEventListener("change", updateReady);
+            ltu.addEventListener("change", updateReady);
+            customer.addEventListener("input", updateReady);
+
+            refresh(initial);
+        })();
+    </script>
+}

@@ -74,10 +74,9 @@ namespace CommunicationProject.Controllers
         .Where(path =>
             path.IsActive)
 
-        .Include(path =>
-            path.Segments)
-            .ThenInclude(segment =>
-                segment.CommunicationLink)
+.Include(path => path.Segments)
+    .ThenInclude(segment => segment.CommunicationLink)
+        .ThenInclude(link => link.LinkType)
 
         .OrderBy(path =>
             path.CreatedAt)
@@ -350,6 +349,20 @@ namespace CommunicationProject.Controllers
                             port => port.E1Id!.Value,
                             port => port);
 
+                var visibleConnectionIds = customerConnections
+    .Select(connection => connection.Id)
+    .ToList();
+
+                var savedPathEndpoints = await _context.PathEndpoints
+                    .AsNoTracking()
+                    .Where(endpoint =>
+                        visibleConnectionIds.Contains(endpoint.CustomerConnectionId))
+                    .ToListAsync();
+
+                var savedEndpointLookup = savedPathEndpoints
+                    .ToDictionary(endpoint =>
+                        (endpoint.CustomerConnectionId, endpoint.Role));
+
                 foreach (var result in model.Results)
                 {
                     result.Customers =
@@ -399,22 +412,94 @@ namespace CommunicationProject.Controllers
                                             .Where(name => !string.IsNullOrWhiteSpace(name))
                                             .Distinct());
                                 }
+                                void ApplyRegisteredEndpoint(
+    CustomerPathCrossConnectionViewModel display,
+    E1 transportE1,
+    PathEndpointRole role)
+                                {
+                                    if (!savedEndpointLookup.TryGetValue(
+                                            (connection.Id, role), out var registration) ||
+                                        registration.E1Id != transportE1.Id)
+                                    {
+                                        return;
+                                    }
 
-                                // Source: show the actual outgoing resource.
+                                    if (!ltuPortLookup.TryGetValue(
+                                            transportE1.Id, out var ltuPort) ||
+                                        ltuPort.Id != registration.MuxPortId)
+                                    {
+                                        return;
+                                    }
+
+                                    var card = ltuPort.MuxCard;
+                                    var muxModel = card.Mux.Model;
+
+                                    string transportSide =
+                                        BuildStmE1Display(transportE1, stmPortLookup);
+
+                                    string ltuSide = BuildLtuDisplay(ltuPort);
+
+                                    display.MuxTypeDisplay =
+                                        MuxStructureRules.GetName(muxModel);
+
+                                    display.IsPhysicalTermination = true;
+                                    display.SecondLine = string.Empty;
+
+                                    // Preserve Tellab's Main-to-physical VC4 stages.
+                                    if (muxModel == MuxModel.Tellab &&
+                                        transportE1.StmId.HasValue)
+                                    {
+                                        string physicalSide =
+                                            BuildPhysicalTellabDisplay(transportE1, ltuPort);
+
+                                        display.IncomingSide = transportSide;
+                                        display.OutgoingSide = physicalSide;
+
+                                        // No "*" between the physical representation and LTU.
+                                        display.SecondLine = $"{physicalSide} {ltuSide}";
+                                        return;
+                                    }
+
+                                    // Retain the physical VC4 for a direct Tellab PDH endpoint.
+                                    if (muxModel == MuxModel.Tellab)
+                                    {
+                                        ltuSide = MuxDisplay.LtuLabel(
+                                            muxModel,
+                                            card.ShelfNumber,
+                                            card.SlotNumber,
+                                            ltuPort.PortNumber,
+                                            ltuPort.PhysicalStmNumber);
+                                    }
+
+                                    // Identical order for source and destination.
+                                    // OutgoingSide stays empty so DisplayText adds no "*".
+                                    display.IncomingSide = $"{transportSide} {ltuSide}";
+                                    display.OutgoingSide = string.Empty;
+                                }
+                                // Source: show its registered LTU before the outgoing transport.
                                 if (customerSegments.Count > 0)
                                 {
                                     var firstSegment = customerSegments[0];
                                     var sourceE1 = firstSegment.E1;
 
-                                    crossConnections.Add(new CustomerPathCrossConnectionViewModel
+                                    var source = new CustomerPathCrossConnectionViewModel
                                     {
                                         SiteId = firstSegment.CommunicationPathSegment
                                             .CommunicationLink.SiteFromId,
 
-                                        IncomingSide = BuildStmE1Display(sourceE1, stmPortLookup),
+                                        IncomingSide = BuildStmE1Display(
+                                            sourceE1, stmPortLookup),
+
                                         MuxTypeDisplay = MuxTypesFor(sourceE1),
                                         IsSource = true
-                                    });
+                                    };
+
+                                    ApplyRegisteredEndpoint(
+                                        source,
+                                        sourceE1,
+                                        PathEndpointRole.Source);
+
+                                    crossConnections.Add(source);
                                 }
 
                                 // Intermediate sites.
@@ -494,7 +579,7 @@ namespace CommunicationProject.Controllers
                                     crossConnections.Add(cross);
                                 }
 
-                                // Destination: show its own equipment and termination.
+                                // Destination: show the registered LTU after the incoming transport.
                                 if (customerSegments.Count > 0)
                                 {
                                     var lastSegment = customerSegments[^1];
@@ -507,35 +592,17 @@ namespace CommunicationProject.Controllers
                                             SiteId = lastSegment.CommunicationPathSegment
                                                 .CommunicationLink.SiteToId,
 
-                                            IncomingSide =
-                                                BuildStmE1Display(destinationE1, stmPortLookup),
+                                            IncomingSide = BuildStmE1Display(
+                                                destinationE1, stmPortLookup),
 
                                             MuxTypeDisplay = MuxTypesFor(destinationE1),
-                                            IsDestination = true,
-
-                                            // A direct PDH endpoint is a physical termination.
-                                            IsPhysicalTermination = !destinationE1.StmId.HasValue
+                                            IsDestination = true
                                         };
 
-                                        if (ltuPortLookup.TryGetValue(destinationE1.Id, out var ltuPort))
-                                        {
-                                            destination.IsPhysicalTermination = true;
-
-                                            string ltuSide = BuildLtuDisplay(ltuPort);
-
-                                            if (ltuPort.MuxCard.Mux.Model == MuxModel.Tellab)
-                                            {
-                                                string physicalSide =
-                                                    BuildPhysicalTellabDisplay(destinationE1, ltuPort);
-
-                                                destination.OutgoingSide = physicalSide;
-                                                destination.SecondLine = $"{physicalSide} * {ltuSide}";
-                                            }
-                                            else
-                                            {
-                                                destination.OutgoingSide = ltuSide;
-                                            }
-                                        }
+                                        ApplyRegisteredEndpoint(
+                                            destination,
+                                            destinationE1,
+                                            PathEndpointRole.Destination);
 
                                         crossConnections.Add(destination);
                                     }
@@ -977,6 +1044,21 @@ e1.LinkId ==
                         "One or more selected E1s no longer exist.");
                 }
 
+                var selectedPairIds = selectedE1s
+    .Select(e1 => e1.Id)
+    .Concat(selectedE1s
+        .Where(e1 => e1.ConnectedE1Id.HasValue)
+        .Select(e1 => e1.ConnectedE1Id!.Value))
+    .Distinct()
+    .ToList();
+
+                if (await _context.PathEndpoints.AnyAsync(endpoint =>
+                        selectedPairIds.Contains(endpoint.E1Id)))
+                {
+                    return BadRequest(
+                        "A selected E1 is already assigned as a physical source or destination.");
+                }
+
                 foreach (var postedSegment in postedRequiredSegments)
                 {
                     var pathSegment =
@@ -1103,12 +1185,13 @@ e1.LinkId ==
                     connectedE1.Status =
                         E1OperationalStatus.Connected;
 
-                    if (pathSegment.Id ==
-                        requiredPathSegments[^1].Id)
-                    {
-                        connectedE1.CrossConnectionState =
-                            E1CrossConnectionState.ExtendExistingPath;
-                    }
+                    // Initially leave both ends open.
+                    // The intermediate joins below close the appropriate ends.
+                    e1.CrossConnectionState =
+                        E1CrossConnectionState.ExtendExistingPath;
+
+                    connectedE1.CrossConnectionState =
+                        E1CrossConnectionState.ExtendExistingPath;
 
                     if (previousDirectionalE1 != null)
                     {
@@ -1385,10 +1468,9 @@ e1.LinkId ==
         {
             var card = port.MuxCard;
 
-            // The physical VC4 is displayed separately from the LTU.
             return MuxDisplay.LtuLabel(
                 card.Mux.Model,
-                card.ShelfNumber,
+                0,
                 card.SlotNumber,
                 port.PortNumber);
         }
@@ -1470,6 +1552,10 @@ e1.LinkId ==
                             string.Join(
                                 " → ",
                                 linkNames),
+
+                        LinkTypes = segments
+    .Select(segment => segment.CommunicationLink.LinkType.Name)
+    .ToList(),
 
                         LinkCount =
                             segments.Count

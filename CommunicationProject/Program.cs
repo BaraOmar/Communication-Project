@@ -109,6 +109,9 @@ builder.Services.AddScoped<ExcelCommunicationLinkImportService>();
 
 builder.Services.AddScoped<ExcelCommunicationPathImportService>();
 
+builder.Services.AddScoped<
+    CommunicationProject.Services.CommunicationPaths.PathEndpointService>();
+
 
 var app = builder.Build();
 

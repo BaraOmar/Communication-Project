@@ -623,7 +623,7 @@
                                             {
                                                 <div class="
                                                     path-readable-cross-item">
-
+                                                    
                                                     <div class="
                                                         path-readable-cross-main">
 
@@ -883,6 +883,10 @@
                                                 <div>
                                                     <span class="path-flow-small-label">
                                                         Communication Link
+                                                        @if (i < path.LinkTypes.Count)
+                                                        {
+                                                            <span> · @path.LinkTypes[i]</span>
+                                                        }
                                                     </span>
 
                                                     <strong>

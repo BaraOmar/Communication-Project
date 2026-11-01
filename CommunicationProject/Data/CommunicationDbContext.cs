@@ -40,6 +40,8 @@ public class CommunicationDbContext
     public DbSet<MuxPort> MuxPorts { get; set; }
     public DbSet<MuxTypeCard> MuxTypeCards { get; set; }
 
+    public DbSet<PathEndpoint> PathEndpoints { get; set; } = null!;
+
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -61,6 +63,7 @@ public class CommunicationDbContext
         ConfigureCustomer(modelBuilder);
         ConfigureCustomerConnection(modelBuilder);
         ConfigureCustomerConnectionSegment(modelBuilder);
+        ConfigurePathEndpoint(modelBuilder);
     }
 
     private static void ConfigureCommunicationLink(
@@ -580,6 +583,50 @@ public class CommunicationDbContext
                 card.LinkId,
                 card.Number
             })
+            .IsUnique();
+    }
+    private static void ConfigurePathEndpoint(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<PathEndpoint>();
+
+        entity.ToTable("PathEndpoints", table =>
+            table.HasCheckConstraint(
+                "CK_PathEndpoints_Role",
+                "[Role] IN ('Source', 'Destination')"));
+
+        entity.Property(endpoint => endpoint.Role)
+            .HasConversion<string>()
+            .HasMaxLength(16)
+            .IsRequired();
+
+        entity.HasOne(endpoint => endpoint.CustomerConnection)
+            .WithMany(connection => connection.Endpoints)
+            .HasForeignKey(endpoint => endpoint.CustomerConnectionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        entity.HasOne(endpoint => endpoint.E1)
+            .WithMany()
+            .HasForeignKey(endpoint => endpoint.E1Id)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        entity.HasOne(endpoint => endpoint.MuxPort)
+            .WithMany()
+            .HasForeignKey(endpoint => endpoint.MuxPortId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // One source and one destination per customer connection.
+        entity.HasIndex(endpoint => new
+        {
+            endpoint.CustomerConnectionId,
+            endpoint.Role
+        })
+        .IsUnique();
+
+        // An E1 or LTU port cannot terminate multiple endpoints.
+        entity.HasIndex(endpoint => endpoint.E1Id)
+            .IsUnique();
+
+        entity.HasIndex(endpoint => endpoint.MuxPortId)
             .IsUnique();
     }
 }

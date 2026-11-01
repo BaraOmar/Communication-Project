@@ -40,4 +40,7 @@ public class CustomerConnection
     ConnectionGroupId.ToString();
     public ICollection<CustomerConnectionSegment> Segments { get; set; } =
     new List<CustomerConnectionSegment>();
+
+    public ICollection<PathEndpoint> Endpoints { get; set; }
+    = new List<PathEndpoint>();
 }

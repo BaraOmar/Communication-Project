@@ -22,6 +22,8 @@
 
         public int LinkCount { get; set; }
 
+        public List<string> LinkTypes { get; set; } = new();
+
         public List<CustomerPathUsageViewModel> Customers { get; set; } =
     new();
     }

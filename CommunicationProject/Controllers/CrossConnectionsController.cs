@@ -301,6 +301,9 @@ e1.ConnectedE1!.ConnectionType !=
     E1ConnectionType.Logical);
 
 
+        baseQuery = baseQuery.Where(e1 =>
+    !_context.PathEndpoints.Any(endpoint =>
+        endpoint.E1Id == e1.Id));
 
         IQueryable<E1> query;
 
@@ -552,6 +555,43 @@ e1.ConnectedE1!.ConnectionType !=
 
             ValidateIncomingE1(model, incomingE1);
             ValidateOutgoingE1(model, outgoingE1);
+
+            var selectedEndpointIds = new[]
+    {
+        incomingE1?.Id,
+        outgoingE1?.Id
+    }
+    .Where(id => id.HasValue)
+    .Select(id => id!.Value)
+    .ToList();
+
+            var physicallyTerminatedIds = await _context.PathEndpoints
+                .Where(endpoint => selectedEndpointIds.Contains(endpoint.E1Id))
+                .Select(endpoint => endpoint.E1Id)
+                .ToListAsync();
+
+            if (incomingE1 != null &&
+                physicallyTerminatedIds.Contains(incomingE1.Id))
+            {
+                ModelState.AddModelError(
+                    nameof(model.IncomingE1Id),
+                    "The incoming endpoint is physically terminated.");
+            }
+
+            if (outgoingE1 != null &&
+                physicallyTerminatedIds.Contains(outgoingE1.Id))
+            {
+                ModelState.AddModelError(
+                    nameof(model.OutgoingE1Id),
+                    "The outgoing endpoint is physically terminated.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await transaction.RollbackAsync();
+                await LoadSiteOptionsAsync(model);
+                return View(model);
+            }
 
             MuxPort? ltuPort = await ValidateLtuAssignmentAsync(
     model,
@@ -1099,6 +1139,57 @@ e1.ConnectedE1!.ConnectionType !=
                 {
                     groupE1.ConnectionGroupId =
                         connectionGroupId;
+                }
+
+                var survivingConnection = await _context.CustomerConnections
+    .FirstAsync(connection =>
+        connection.Id == incomingEndpointConnectionId!.Value);
+
+                var survivingEndpoints = await _context.PathEndpoints
+                    .Where(endpoint =>
+                        endpoint.CustomerConnectionId == survivingConnection.Id)
+                    .ToListAsync();
+
+                var endpointsToMove = await _context.PathEndpoints
+                    .Where(endpoint =>
+                        endpoint.CustomerConnectionId == outgoingConnectionToMerge.Id)
+                    .ToListAsync();
+
+                // This branch appends the outgoing path to the incoming path.
+                // A registered destination cannot become an intermediate point.
+                if (survivingEndpoints.Any(endpoint =>
+                        endpoint.Role == PathEndpointRole.Destination))
+                {
+                    throw new InvalidOperationException(
+                        "This merge would extend a physically terminated destination.");
+                }
+
+                foreach (var endpoint in endpointsToMove)
+                {
+                    var resultingRole = mergeInOriginalDirection
+                        ? endpoint.Role
+                        : endpoint.Role == PathEndpointRole.Source
+                            ? PathEndpointRole.Destination
+                            : PathEndpointRole.Source;
+
+                    if (resultingRole != PathEndpointRole.Destination)
+                    {
+                        throw new InvalidOperationException(
+                            "This merge would place a physical endpoint inside the path.");
+                    }
+
+                    if (survivingEndpoints.Any(existing =>
+                            existing.Role == resultingRole))
+                    {
+                        throw new InvalidOperationException(
+                            "The merged path would contain duplicate physical endpoints.");
+                    }
+
+                    endpoint.CustomerConnectionId = survivingConnection.Id;
+                    endpoint.CustomerConnection = survivingConnection;
+                    endpoint.Role = resultingRole;
+
+                    survivingEndpoints.Add(endpoint);
                 }
 
                 _context.CustomerConnections.Remove(

@@ -46,6 +46,13 @@ public static class MuxRelease
 
         var ids = releaseIds.ToList();
 
+        // Remove saved source/destination assignments for the released E1s.
+        var pathEndpoints = await context.PathEndpoints
+            .Where(endpoint => ids.Contains(endpoint.E1Id))
+            .ToListAsync();
+
+        context.PathEndpoints.RemoveRange(pathEndpoints);
+
         var ports = await context.MuxPorts
             .Where(port =>
                 port.MuxCard.Category == CardCategory.LTU &&
