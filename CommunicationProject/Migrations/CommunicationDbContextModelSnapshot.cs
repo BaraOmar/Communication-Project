@@ -474,6 +474,36 @@ namespace CommunicationProject.Migrations
                     b.ToTable("MuxCards");
                 });
 
+            modelBuilder.Entity("CommunicationProject.Models.MuxInstallationImport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("ImportedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SiteId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TableJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SiteId", "ImportedAt");
+
+                    b.ToTable("MuxInstallationImports");
+                });
+
             modelBuilder.Entity("CommunicationProject.Models.MuxPort", b =>
                 {
                     b.Property<Guid>("Id")
@@ -987,6 +1017,17 @@ namespace CommunicationProject.Migrations
                         .IsRequired();
 
                     b.Navigation("Mux");
+                });
+
+            modelBuilder.Entity("CommunicationProject.Models.MuxInstallationImport", b =>
+                {
+                    b.HasOne("CommunicationProject.Models.Site", "Site")
+                        .WithMany()
+                        .HasForeignKey("SiteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Site");
                 });
 
             modelBuilder.Entity("CommunicationProject.Models.MuxPort", b =>

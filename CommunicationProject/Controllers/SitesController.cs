@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text.Json;
 
 namespace CommunicationProject.Controllers
 {
@@ -221,6 +222,22 @@ namespace CommunicationProject.Controllers
                 .AnyAsync(link =>
                     link.SiteFromId == id &&
                     link.LinkType.Name == "SDH");
+
+            var latestMuxImport = await _context.MuxInstallationImports
+    .AsNoTracking()
+    .Where(import => import.SiteId == id)
+    .OrderByDescending(import => import.ImportedAt)
+    .ThenByDescending(import => import.Id)
+    .FirstOrDefaultAsync();
+
+            if (latestMuxImport != null)
+            {
+                model.ImportedMuxTable =
+                    JsonSerializer.Deserialize<MuxInstallationTable>(
+                        latestMuxImport.TableJson);
+
+                model.MuxImportFileName = latestMuxImport.FileName;
+            }
 
             return View(model);
         }

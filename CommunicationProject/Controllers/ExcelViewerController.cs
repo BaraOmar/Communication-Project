@@ -6,6 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 using CommunicationProject.Security;
 using CommunicationProject.Services.CommunicationPaths.Import;
 using Microsoft.AspNetCore.Authorization;
+using CommunicationProject.Services.Muxes.Import;
+using CommunicationProject.Data;
+using CommunicationProject.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+
+
+
 
 namespace CommunicationProject.Controllers;
 
@@ -22,13 +30,22 @@ public class ExcelViewerController : Controller
 
     private readonly ILogger<ExcelViewerController> _logger;
 
+    private readonly ExcelMuxInstallationImportService
+    _muxInstallationImportService;
+
+    private readonly CommunicationDbContext _context;
+
     public ExcelViewerController(
         ExcelCommunicationLinkImportService communicationLinkImportService,
         ExcelCommunicationPathImportService communicationPathImportService,
+        ExcelMuxInstallationImportService muxInstallationImportService,
+        CommunicationDbContext context,
         ILogger<ExcelViewerController> logger)
     {
         _communicationLinkImportService = communicationLinkImportService;
         _communicationPathImportService = communicationPathImportService;
+        _muxInstallationImportService = muxInstallationImportService;
+        _context = context;
         _logger = logger;
     }
 
@@ -66,9 +83,30 @@ public class ExcelViewerController : Controller
     [ValidateAntiForgeryToken]
     [RequestFormLimits(
         MultipartBodyLengthLimit = MaximumRequestSize)]
-    public IActionResult Index(
-        ExcelUploadViewModel model)
+    public async Task<IActionResult> Index(
+    ExcelUploadViewModel model)
     {
+        var muxTypes = await _context.MuxTypes
+            .AsNoTracking()
+            .Where(type =>
+                type.Model == MuxModel.Oms1600 ||
+                type.Model == MuxModel.Oms1200)
+            .OrderBy(type => type.Name)
+            .Select(type => new
+            {
+                type.Id,
+                type.Name
+            })
+            .ToListAsync();
+
+        ViewBag.MuxImportTypes = muxTypes
+            .Select(type => new SelectListItem
+            {
+                Value = type.Id.ToString(),
+                Text = type.Name
+            })
+            .ToList();
+
         model.Profiles = ExcelImportProfiles.All;
 
 
@@ -268,6 +306,63 @@ public class ExcelViewerController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin)]
+    [RequestFormLimits(ValueCountLimit = 100_000)]
+    public async Task<IActionResult> ImportMuxInstallations(
+    ExcelFileUploadItemViewModel fileItem,
+    Guid muxTypeId,
+    CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid ||
+            fileItem.ProfileKey != "mux-installations" ||
+            fileItem.Headers.Count == 0 ||
+            fileItem.Rows.Count == 0 ||
+            muxTypeId == Guid.Empty)
+        {
+            TempData["ErrorMessage"] =
+                "Upload a valid MUX Installations file and select a MUX type.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            var table = await _muxInstallationImportService.ImportAsync(
+                fileItem,
+                muxTypeId,
+                cancellationToken);
+
+            int installed = table.Rows.Count(row => row.Installed);
+            int skipped = table.Rows.Count - installed;
+
+            TempData["SuccessMessage"] =
+                $"MUX import completed. " +
+                $"{installed} rows installed or already installed; " +
+                $"{skipped} rows skipped. " +
+                "The complete table and row results are available in Site Details.";
+        }
+        catch (InvalidDataException exception)
+        {
+            TempData["ErrorMessage"] = exception.Message;
+        }
+        catch (Exception exception)
+            when (exception is not OperationCanceledException)
+        {
+            _logger.LogError(
+                exception,
+                "MUX installation import failed.");
+
+            TempData["ErrorMessage"] =
+                "The import failed and was rolled back. " +
+                "Check the application log.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private void ReadExcelFile(
         ExcelFileUploadItemViewModel fileItem,
         ExcelImportProfile profile,

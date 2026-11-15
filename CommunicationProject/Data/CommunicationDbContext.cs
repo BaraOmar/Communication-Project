@@ -42,7 +42,8 @@ public class CommunicationDbContext
 
     public DbSet<PathEndpoint> PathEndpoints { get; set; } = null!;
 
-
+    public DbSet<MuxInstallationImport> MuxInstallationImports
+    => Set<MuxInstallationImport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -628,5 +629,22 @@ public class CommunicationDbContext
 
         entity.HasIndex(endpoint => endpoint.MuxPortId)
             .IsUnique();
+
+
+        // Add this block:
+        modelBuilder.Entity<MuxInstallationImport>(entity =>
+        {
+            entity.HasOne(import => import.Site)
+                .WithMany()
+                .HasForeignKey(import => import.SiteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(import => new
+            {
+                import.SiteId,
+                import.ImportedAt
+            });
+        });
     }
 }
+

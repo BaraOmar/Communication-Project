@@ -393,20 +393,28 @@
 
                             @if (port.Stm != null)
                             {
+                                var stmLink = port.Stm.Link;
+
+                                string linkDisplayName = stmLink.Name.StartsWith(
+                                    "Imported SDH ",
+                                    StringComparison.OrdinalIgnoreCase)
+                                        ? $"SDH ({stmLink.SiteFromId} - {stmLink.SiteToId})"
+                                        : stmLink.Name;
+
                                 <div class="mux-card-resource-main">
 
                                     <div>
                                         <strong>
-                                            @MuxDisplay.StmLabel(
-    Model.Mux.Model,
-    Model.ShelfNumber,
-    Model.SlotNumber,
-    port.PortNumber,
-    port.Stm.Number)
+                                            @linkDisplayName — OP @port.Stm.Number
                                         </strong>
 
                                         <span>
-                                            @port.Stm.Link.Name
+                                            @MuxDisplay.StmLabel(
+                                                Model.Mux.Model,
+                                                Model.ShelfNumber,
+                                                Model.SlotNumber,
+                                                port.PortNumber,
+                                                port.Stm.Number)
                                         </span>
                                     </div>
 
@@ -424,7 +432,7 @@
                                         <span>Communication Link</span>
 
                                         <strong>
-                                            @port.Stm.Link.Name
+                                            @linkDisplayName
                                         </strong>
                                     </div>
 
@@ -448,11 +456,11 @@
 
                                         @Html.AntiForgeryToken()
 
-@*                                         <button type="submit"
+                                        <button type="submit"
                                                 class="mux-card-danger-btn"
                                                 onclick="return confirm('Release this STM from the MUX port?');">
                                             Release STM
-                                        </button> *@
+                                        </button>
 
                                     </form>
                                 }

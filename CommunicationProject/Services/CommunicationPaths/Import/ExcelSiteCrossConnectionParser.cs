@@ -19,7 +19,7 @@ public static class ExcelSiteCrossConnectionParser
         @"E1\s*\(\s*(?<e1>[1-3]\.[1-7]\.[1-3])\s*\)$");
 
     private static readonly Regex XmpPattern = Pattern(
-        @"^SC4\s+(?<card>II|I)\s+TU12\s+(?<tu12>[1-9][0-9]*)$");
+        @"^SCU\s+(?<card>II|I)\s+TU12\s+(?<tu12>[1-9][0-9]*)$");
 
     private static Regex Pattern(string expression) => new(
         expression,
@@ -114,7 +114,7 @@ public static class ExcelSiteCrossConnectionParser
             $"Data row {rowNumber}, {side} side: expected " +
             "STM 1 (shelf.card.port) E1 (1.1.1), " +
             "STM 1 (card.port) E1 (1.1.1), " +
-            "VC4 5 E1 (1.1.1), or SC4 I TU12 15. " +
+            "VC4 5 E1 (1.1.1), or SCU I TU12 15. " +
             "An optional MUX name can precede ' — '.");
 
         if (separatorIndex >= 0)

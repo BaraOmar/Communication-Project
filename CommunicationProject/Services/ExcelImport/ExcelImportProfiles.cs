@@ -6,6 +6,27 @@ public static class ExcelImportProfiles
 {
     public static List<ExcelImportProfile> All =>
     [
+            new()
+    {
+        Key = "mux-installations",
+        Name = "MUX Installations",
+        Description =
+            "Import STM installations on MUX ports and save the original table.",
+
+        HeaderRow = 1,
+
+        RequiredColumns =
+        [
+            "OMS1664 NAME",
+            "PHYSICAL PORT",
+            "TYPE",
+            "CUSTOMER",
+            "CONNECTED TO",
+            "Field2",
+            "Link"
+        ]
+    },
+
         new()
         {
             Key = "generic",

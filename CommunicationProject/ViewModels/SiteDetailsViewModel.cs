@@ -25,4 +25,8 @@ public class SiteDetailsViewModel
     public int E1TotalPages =>
         (int)Math.Ceiling(
             E1TotalItems / (double)E1PageSize);
+
+    public MuxInstallationTable? ImportedMuxTable { get; set; }
+
+    public string? MuxImportFileName { get; set; }
 }

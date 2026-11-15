@@ -33,8 +33,8 @@ public static class MuxDisplay
         {
             return cardNumber switch
             {
-                1 => "SC4 I",
-                2 => "SC4 II",
+                1 => "SCU I",
+                2 => "SCU II",
                 _ => throw new ArgumentOutOfRangeException(nameof(cardNumber))
             };
         }
@@ -57,9 +57,10 @@ public static class MuxDisplay
         int portNumber,
         int? physicalStmNumber = null)
     {
-        string shelf = MuxStructureRules.UsesShelves(model)
-            ? $"Shelf {shelfNumber} "
-            : string.Empty;
+        string shelf =
+            MuxStructureRules.UsesShelves(model) && shelfNumber > 0
+                ? $"Shelf {shelfNumber} "
+                : string.Empty;
 
         string physical =
             model == MuxModel.Tellab && physicalStmNumber.HasValue

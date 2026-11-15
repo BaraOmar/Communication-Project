@@ -112,6 +112,9 @@ builder.Services.AddScoped<ExcelCommunicationPathImportService>();
 builder.Services.AddScoped<
     CommunicationProject.Services.CommunicationPaths.PathEndpointService>();
 
+builder.Services.AddScoped<
+    CommunicationProject.Services.Muxes.Import.ExcelMuxInstallationImportService>();
+
 
 var app = builder.Build();
 

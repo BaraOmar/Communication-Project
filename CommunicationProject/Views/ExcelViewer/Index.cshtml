@@ -261,6 +261,74 @@
                     </table>
 
                 </div>
+                @if (fileItem.ProfileKey == "mux-installations" &&
+     User.IsInRole(AppRoles.Admin))
+                {
+                    <div class="card-footer bg-white py-3">
+                        <form asp-controller="ExcelViewer"
+                              asp-action="ImportMuxInstallations"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="ProfileKey"
+                                   value="@fileItem.ProfileKey" />
+
+                            <input type="hidden"
+                                   name="ProfileName"
+                                   value="@fileItem.ProfileName" />
+
+                            <input type="hidden"
+                                   name="FileName"
+                                   value="@fileItem.FileName" />
+
+                            @for (int h = 0; h < fileItem.Headers.Count; h++)
+                            {
+                                <input type="hidden"
+                                       name="Headers[@h]"
+                                       value="@fileItem.Headers[h]" />
+                            }
+
+                            @for (int r = 0; r < fileItem.Rows.Count; r++)
+                            {
+                                @for (int c = 0; c < fileItem.Rows[r].Count; c++)
+                                {
+                                    <input type="hidden"
+                                           name="Rows[@r][@c]"
+                                           value="@fileItem.Rows[r][c]" />
+                                }
+                            }
+
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        MUX type
+                                        <select name="muxTypeId"
+                                                asp-items="@((IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.MuxImportTypes)"
+                                                class="form-select"
+                                                required>
+                                            <option value="">Select MUX type</option>
+                                        </select>
+                                    </label>
+
+                                    <div class="form-text">
+                                        Used to create missing MUXes.
+                                        Its default cards and ports must cover
+                                        the positions in this file.
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 text-md-end">
+                                    <button type="submit"
+                                            class="btn btn-success px-4">
+                                        Import MUX Installations
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                }
                 @if (fileItem.ProfileKey == "communication-links" ||
                      (fileItem.ProfileKey == "communication-paths" &&
                       (User.IsInRole(AppRoles.Admin) ||
