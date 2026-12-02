@@ -6,6 +6,8 @@
     ViewData["Title"] = "Site Details";
 
     var site = Model.Site;
+    bool canManageMuxes =
+        User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Operator);
 }
 
 
@@ -575,16 +577,24 @@
                             </div>
 
 
-                            <a asp-controller="Muxes"
-                               asp-action="Details"
-                               asp-route-id="@mux.Id"
-                               class="sites-resource-view">
-
-                                View MUX
-
-                                <span>→</span>
-
-                            </a>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <a asp-controller="Muxes"
+                                   asp-action="Details"
+                                   asp-route-id="@mux.Id"
+                                   class="sites-resource-view">
+                                    View MUX <span>→</span>
+                                </a>
+                                @if (canManageMuxes)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="@($"#delete-mux-{mux.Id:N}")"
+                                            aria-label="Delete MUX @mux.Name">
+                                        Delete MUX
+                                    </button>
+                                }
+                            </div>
 
                         </div>
                     }
@@ -611,7 +621,7 @@
                 </div>
             }
             <br />
-            @if (User.IsInRole("Admin") || User.IsInRole("Operator"))
+            @if (canManageMuxes)
             {
                 <a asp-controller="Muxes"
                        asp-action="InstallForSite"
@@ -718,6 +728,44 @@
     </div>
 
 </div>
+
+@if (canManageMuxes)
+{
+    foreach (var mux in Model.Muxes)
+    {
+        var modalId = $"delete-mux-{mux.Id:N}";
+        var titleId = $"{modalId}-title";
+
+        <div class="modal fade" id="@modalId" tabindex="-1"
+             aria-labelledby="@titleId" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="@titleId">Delete @mux.Name?</h2>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        This removes the MUX, its cards and ports, and their physical
+                        assignments, including any path endpoints using those ports.
+                        Customer paths and cross-connections stay in Search Path.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">Cancel</button>
+                        <form asp-controller="Muxes"
+                              asp-action="Delete"
+                              asp-route-id="@mux.Id"
+                              asp-route-siteId="@site.Id"
+                              method="post">
+                            <button type="submit" class="btn btn-danger">Delete MUX</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
 
 @section Scripts {
     <script src="~/js/site-e1s.js"

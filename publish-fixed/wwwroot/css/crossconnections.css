@@ -1,0 +1,701 @@
+﻿/* =========================================================
+   Cross Connection
+   ========================================================= */
+
+.cross-page {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+}
+
+
+/* =========================================================
+   Header
+   ========================================================= */
+
+.cross-page-header {
+    margin-bottom: 1.5rem;
+}
+
+    .cross-page-header h1 {
+        margin: 0;
+        color: #172033;
+        font-size: 1.8rem;
+        font-weight: 720;
+        letter-spacing: -0.02em;
+    }
+
+    .cross-page-header p {
+        margin: 0.35rem 0 0;
+        color: #7a8497;
+        font-size: 0.92rem;
+    }
+
+.cross-eyebrow {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #929bad;
+    font-size: 0.66rem;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+}
+
+
+/* =========================================================
+   Validation
+   ========================================================= */
+
+.cross-validation {
+    margin-bottom: 1rem;
+    color: #a23b43;
+    font-size: 0.82rem;
+}
+
+    .cross-validation:empty {
+        display: none;
+    }
+
+    .cross-validation ul {
+        margin: 0;
+    }
+
+
+/* =========================================================
+   Cross Connection Site
+   ========================================================= */
+
+.cross-site-card {
+    margin-bottom: 1.2rem;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #e7ebf1;
+    border-radius: 14px;
+    position: relative;
+    z-index: 20;
+}
+
+.cross-site-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.15rem;
+}
+
+.cross-site-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    background: #f4f0e5;
+    border: 1px solid #e5d8b7;
+    border-radius: 11px;
+    color: #C6A75E;
+    font-size: 0.75rem;
+}
+
+.cross-site-heading h2,
+.cross-side-header h2,
+.cross-customer-card h2 {
+    margin: 0;
+    color: #303b50;
+    font-size: 1rem;
+    font-weight: 680;
+}
+
+.cross-site-heading p,
+.cross-side-header p {
+    margin: 0.2rem 0 0;
+    color: #8a94a6;
+    font-size: 0.78rem;
+}
+
+
+/* =========================================================
+   Form Fields
+   ========================================================= */
+
+.cross-field {
+    position: relative;
+}
+
+    .cross-field + .cross-field {
+        margin-top: 1rem;
+    }
+
+    .cross-field label {
+        display: block;
+        margin-bottom: 0.42rem;
+        color: #4b566a;
+        font-size: 0.75rem;
+        font-weight: 650;
+    }
+
+.cross-select,
+.cross-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 0.85rem;
+    background: #fbfcfe;
+    border: 1px solid #dfe4eb;
+    border-radius: 9px;
+    color: #303b50;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+    .cross-select:focus,
+    .cross-input:focus {
+        background: #ffffff;
+        border-color: #C6A75E;
+        box-shadow: 0 0 0 3px rgba(198, 167, 94, 0.11);
+    }
+
+    .cross-select:disabled {
+        background: #f0f2f5;
+        color: #7f8998;
+        cursor: not-allowed;
+    }
+
+    .cross-input[readonly] {
+        background: #f4f6f9;
+        color: #536074;
+    }
+
+
+/* validation */
+
+.cross-field-error {
+    display: block;
+    margin-top: 0.3rem;
+    color: #ae424a;
+    font-size: 0.7rem;
+}
+
+    .cross-field-error:empty {
+        display: none;
+    }
+
+
+/* =========================================================
+   Local Searchable Site Select
+   ========================================================= */
+
+.cross-searchable-select {
+    position: relative;
+    width: 100%;
+}
+
+
+/* Real ASP.NET select remains in DOM for model binding */
+
+.cross-native-select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+
+/* Trigger */
+
+.cross-searchable-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 0.85rem;
+    background: #fbfcfe;
+    border: 1px solid #dfe4eb;
+    border-radius: 9px;
+    color: #7d8797;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .cross-searchable-trigger:hover {
+        background: #ffffff;
+        border-color: #d0d6df;
+    }
+
+    .cross-searchable-trigger:focus,
+    .cross-searchable-trigger[aria-expanded="true"] {
+        background: #ffffff;
+        border-color: #C6A75E;
+        box-shadow: 0 0 0 3px rgba(198, 167, 94, 0.11);
+    }
+
+    .cross-searchable-trigger.has-value {
+        color: #303b50;
+    }
+
+.cross-searchable-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cross-select-arrow {
+    flex: 0 0 auto;
+    color: #8993a2;
+    font-size: 0.78rem;
+    transition: transform 0.15s ease;
+}
+
+.cross-searchable-trigger[aria-expanded="true"]
+.cross-select-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* Dropdown */
+
+.cross-searchable-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 0.5rem;
+    background: #ffffff;
+    border: 1px solid #dfe4eb;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(31, 42, 68, 0.13);
+}
+
+    .cross-searchable-dropdown[hidden] {
+        display: none;
+    }
+
+
+/* Search box inside dropdown */
+
+.cross-search-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+    padding: 0 0.7rem;
+    background: #f8f9fb;
+    border: 1px solid #e4e8ee;
+    border-radius: 8px;
+}
+
+.cross-search-icon {
+    color: #8f99a8;
+    font-size: 1rem;
+}
+
+.cross-search-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: #303b50;
+    font-size: 0.84rem;
+}
+
+    .cross-search-input::placeholder {
+        color: #a0a8b4;
+    }
+
+
+/* Options */
+
+.cross-search-options {
+    max-height: 260px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.cross-search-option {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.1rem;
+    padding: 0.62rem 0.72rem;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    color: #3c475b;
+    font-size: 0.82rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .cross-search-option:hover {
+        background: #f5f6f8;
+    }
+
+    .cross-search-option.is-selected {
+        background: #f4f0e5;
+        color: #1F2A44;
+    }
+
+.cross-search-option-main {
+    font-weight: 600;
+}
+
+.cross-search-option small {
+    color: #939cab;
+    font-size: 0.68rem;
+}
+
+
+/* No results */
+
+.cross-search-no-results {
+    padding: 1rem;
+    color: #949dac;
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+
+/* Scrollbar */
+
+.cross-search-options::-webkit-scrollbar {
+    width: 7px;
+}
+
+.cross-search-options::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cross-search-options::-webkit-scrollbar-thumb {
+    background: #d8dde5;
+    border-radius: 999px;
+}
+
+
+/* =========================================================
+   Incoming / Outgoing Layout
+   ========================================================= */
+
+.cross-direction-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+    margin-bottom: 1.2rem;
+}
+
+.cross-side-card {
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #e7ebf1;
+    border-radius: 14px;
+}
+
+.cross-side-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #edf0f4;
+}
+
+
+/* =========================================================
+   Direction Icons
+   ========================================================= */
+
+.cross-direction-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    background: #eef7f2;
+    border: 1px solid #d7eadf;
+    border-radius: 10px;
+    color: #3e8e61;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.cross-direction-out {
+    background: #f4f0e5;
+    border-color: #e7dab9;
+    color: #9b8247;
+}
+
+
+/* =========================================================
+   Center Cross Connection
+   ========================================================= */
+
+.cross-center-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    color: #7f8999;
+}
+
+    .cross-center-connector::before,
+    .cross-center-connector::after {
+        content: "";
+        width: 100%;
+        height: 1px;
+        background: #d9dee6;
+    }
+
+    .cross-center-connector span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        background: #1F2A44;
+        border: 4px solid #f3ead5;
+        border-radius: 50%;
+        color: #C6A75E;
+        font-size: 1.15rem;
+        font-weight: 750;
+    }
+
+    .cross-center-connector small {
+        color: #969faf;
+        font-size: 0.56rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+        letter-spacing: 0.06em;
+    }
+
+
+/* =========================================================
+   Customer
+   ========================================================= */
+
+.cross-customer-card {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #e7ebf1;
+    border-radius: 14px;
+}
+
+.cross-customer-field {
+    margin: 0 !important;
+}
+
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+
+.cross-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+}
+
+.cross-primary-btn,
+.cross-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.62rem 1.05rem;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+
+/* Primary */
+
+.cross-primary-btn {
+    background: #1F2A44;
+    border: 1px solid #1F2A44;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(31, 42, 68, 0.12);
+}
+
+    .cross-primary-btn:hover {
+        background: #273655;
+        border-color: #273655;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(31, 42, 68, 0.16);
+    }
+
+
+/* Cancel */
+
+.cross-cancel-btn {
+    background: #ffffff;
+    border: 1px solid #dfe4eb;
+    color: #667286;
+}
+
+    .cross-cancel-btn:hover {
+        background: #f7f8fa;
+        color: #1F2A44;
+    }
+
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .cross-direction-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .cross-center-connector {
+        flex-direction: row;
+        padding: 0.2rem 0;
+    }
+
+
+        .cross-center-connector::before,
+        .cross-center-connector::after {
+            flex: 1;
+        }
+}
+
+
+@media (max-width: 600px) {
+
+    .cross-page {
+        padding: 1.25rem 0.8rem 2rem;
+    }
+
+
+    .cross-page-header h1 {
+        font-size: 1.55rem;
+    }
+
+
+    .cross-site-heading,
+    .cross-side-header {
+        align-items: flex-start;
+    }
+
+
+    .cross-customer-card {
+        grid-template-columns: 1fr;
+    }
+
+
+    .cross-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+
+        .cross-actions > * {
+            width: 100%;
+        }
+
+
+    .cross-searchable-dropdown {
+        position: absolute;
+    }
+}
+/* =========================================================
+   Searchable Site Select - Focus Fix
+   ========================================================= */
+
+.cross-search-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    padding: 0 0.75rem;
+    min-height: 42px;
+    background: #f8f9fb;
+    border: 1px solid #e2e6ed;
+    border-radius: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+
+    /*
+ * Apply the focus appearance to the OUTER
+ * search container, not to the input itself.
+ */
+    .cross-search-wrapper:focus-within {
+        background: #ffffff;
+        border-color: #C6A75E;
+        box-shadow: 0 0 0 3px rgba(198, 167, 94, 0.10);
+    }
+
+
+.cross-search-input,
+.cross-search-input:hover,
+.cross-search-input:focus,
+.cross-search-input:focus-visible,
+.cross-search-input:active {
+    width: 100%;
+    min-height: 40px;
+    padding: 0;
+    margin: 0;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: #303b50;
+    font-size: 0.84rem;
+}
+
+
+    .cross-search-input::placeholder {
+        color: #9ba4b3;
+    }
+
+
+    /* Remove browser search-field styling */
+
+    .cross-search-input::-webkit-search-decoration,
+    .cross-search-input::-webkit-search-cancel-button,
+    .cross-search-input::-webkit-search-results-button,
+    .cross-search-input::-webkit-search-results-decoration {
+        -webkit-appearance: none;
+    }
+
+
+/* Search icon */
+
+.cross-search-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: #8994a5;
+    font-size: 0.9rem;
+}

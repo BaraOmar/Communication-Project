@@ -413,6 +413,24 @@ public class MuxesController : Controller
         return mux == null ? NotFound() : View(mux);
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Operator)]
+    public async Task<IActionResult> Delete(
+        Guid id, string siteId, CancellationToken cancellationToken)
+    {
+        var mux = await MuxDeletion.DeleteAsync(
+            _context, id, siteId, cancellationToken);
+
+        if (mux == null)
+            return NotFound();
+
+        TempData["SuccessMessage"] =
+            $"MUX '{mux.Name}' deleted and its assignments released.";
+
+        return RedirectToAction("Details", "Sites", new { id = mux.SiteId });
+    }
+
     private async Task PopulateInstallationAsync(
         InstallSiteMuxViewModel model)
     {
