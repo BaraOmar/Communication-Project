@@ -10,8 +10,8 @@ public sealed class ManualE1ConnectionViewModel : IValidatableObject
     [Display(Name = "Site From")]
     public string SiteFromId { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Source STM is required.")]
-    [Display(Name = "STM From")]
+    [Required(ErrorMessage = "Source OP is required.")]
+    [Display(Name = "OP From")]
     public Guid? FromStmId { get; set; }
 
     [Required(ErrorMessage = "Source E1 is required.")]
@@ -22,8 +22,8 @@ public sealed class ManualE1ConnectionViewModel : IValidatableObject
     [Display(Name = "Site To")]
     public string SiteToId { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Destination STM is required.")]
-    [Display(Name = "STM To")]
+    [Required(ErrorMessage = "Destination OP is required.")]
+    [Display(Name = "OP To")]
     public Guid? ToStmId { get; set; }
 
     [Required(ErrorMessage = "Destination E1 is required.")]

@@ -471,7 +471,8 @@ public class MuxesController : Controller
             {
                 StmId = stm.Id,
                 StmNumber = stm.Number,
-                LinkName = stm.Link.Name,
+                LinkName = CommunicationLink.FormatDisplayName(
+                    stm.Link.Name, stm.Link.SiteFromId, stm.Link.SiteToId),
                 RemoteSiteId = stm.Link.SiteToId
             })
             .ToListAsync();

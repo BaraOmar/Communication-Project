@@ -17,7 +17,7 @@ public sealed class StmInventoryFactory
         {
             throw new ArgumentOutOfRangeException(
                 nameof(stmCount),
-                "STM count must be between 1 and 100.");
+                "OP count must be between 1 and 100.");
         }
 
         var stms =

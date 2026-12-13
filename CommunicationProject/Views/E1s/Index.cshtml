@@ -24,7 +24,7 @@
             </h1>
 
             <p class="e1-subtitle">
-                Browse E1 channels, their STM routes,
+                Browse E1 channels, their OP routes,
                 connections and cross-connection states.
             </p>
 
@@ -57,7 +57,7 @@
                            name="search"
                            value="@Model.Search"
                            class="e1-input"
-                           placeholder="E1 or STM..." />
+                           placeholder="E1 or OP..." />
 
                 </div>
 
@@ -121,14 +121,14 @@
                 <div class="e1-field">
 
                     <label for="description">
-                        Description
+                        Customer name
                     </label>
 
                     <input id="description"
                            name="description"
                            value="@Model.Description"
                            class="e1-input"
-                           placeholder="Search description..." />
+                           placeholder="Search customer name..." />
 
                 </div>
 
@@ -368,7 +368,7 @@
                                     @if (item.Stm is not null)
                                     {
                                         <span class="e1-stm">
-                                            STM @item.Stm.Number
+                                            OP @item.Stm.Number
                                         </span>
                                     }
                                     else
@@ -435,7 +435,7 @@
                                                 @if (item.ConnectedE1.Stm is not null)
                                                 {
                                                     <text>
-                                                        STM @item.ConnectedE1.Stm.Number
+                                                        OP @item.ConnectedE1.Stm.Number
                                                     </text>
                                                 }
                                                 else
@@ -479,13 +479,15 @@
                                 <!-- Description -->
                                 <td>
 
-                                    <span class="e1-description"
-                                          title="@item.Description">
-
-                                        @(string.IsNullOrWhiteSpace(item.Description)
-                                            ? "—"
-                                            : item.Description)
-
+                                    @{
+                                        string customerName =
+                                            item.ConnectionGroupId is Guid groupId &&
+                                            Model.CustomerNamesByGroup.TryGetValue(groupId, out var name)
+                                                ? name
+                                                : "—";
+                                    }
+                                    <span class="e1-description" title="@customerName">
+                                        @customerName
                                     </span>
 
                                 </td>

@@ -46,7 +46,7 @@ public sealed class StmCapacityStrategy
         {
             return CapacityProcessingResult.Skip(
                 $"Capacity '{request.Capacity}' does not contain " +
-                $"a valid STM count between 1 and {MaximumStmCount}.");
+                $"a valid OP count between 1 and {MaximumStmCount}.");
         }
 
         await using var transaction =
@@ -64,7 +64,7 @@ public sealed class StmCapacityStrategy
             if (alreadyConfigured)
             {
                 return CapacityProcessingResult.Skip(
-                    $"Link '{request.LinkName}' already contains STM records.");
+                    $"Link '{request.LinkName}' already contains OP records.");
             }
 
             StmInventoryBatch inventory =
@@ -103,7 +103,7 @@ public sealed class StmCapacityStrategy
             return CapacityProcessingResult.Success(
                 inventory.StmCount,
                 inventory.E1Count,
-                $"Created {inventory.StmCount} STM records " +
+                $"Created {inventory.StmCount} OP records " +
                 $"and {inventory.E1Count} E1 records " +
                 $"for '{request.LinkName}'.");
         }
@@ -128,7 +128,7 @@ public sealed class StmCapacityStrategy
                 request.Capacity);
 
             return CapacityProcessingResult.Failure(
-                $"STM/E1 generation failed for " +
+                $"OP/E1 generation failed for " +
                 $"'{request.LinkName}'.");
         }
         finally

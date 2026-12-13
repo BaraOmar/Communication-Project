@@ -33,7 +33,7 @@ public sealed class CommunicationLinkCreateViewModel
     public int? SdhCardCount { get; set; }
 
 
-    [Display(Name = "Number of STMs")]
+    [Display(Name = "Number of OPs")]
     public int? StmCount { get; set; }
 
 
@@ -80,7 +80,7 @@ public sealed class CommunicationLinkCreateViewModel
                 StmCount.Value > 9)
             {
                 yield return new ValidationResult(
-                    "STM count must be between 1 and 9.",
+                    "OP count must be between 1 and 9.",
                     new[] { nameof(StmCount) });
             }
         }

@@ -744,19 +744,24 @@ namespace CommunicationProject.Controllers
              * Distinct removes the duplicate directional
              * record for each logical link.
              */
-            model.LinkOptions =
-                await _context.CommunicationLinks
-                    .AsNoTracking()
-                    .Select(link => link.Name)
-                    .Distinct()
-                    .OrderBy(name => name)
-                    .Select(name =>
-                        new SelectListItem
-                        {
-                            Value = name,
-                            Text = name
-                        })
-                    .ToListAsync();
+            var linkChoices = await _context.CommunicationLinks
+                .AsNoTracking()
+                .OrderByDescending(link => link.IsPrimary)
+                .ThenBy(link => link.SiteFromId)
+                .ThenBy(link => link.SiteToId)
+                .Select(link => new { link.Name, link.SiteFromId, link.SiteToId })
+                .ToListAsync();
+
+            model.LinkOptions = linkChoices
+                .DistinctBy(link => link.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(link => new SelectListItem
+                {
+                    Value = link.Name,
+                    Text = CommunicationLink.FormatDisplayName(
+                        link.Name, link.SiteFromId, link.SiteToId)
+                })
+                .OrderBy(option => option.Text)
+                .ToList();
 
             model.SiteOptions =
                 await _context.Sites
@@ -872,7 +877,7 @@ e1.LinkId ==
         Value = e1.Id.ToString(),
         Text = e1.Stm == null
     ? $"Direct (PDH) — E1 {e1.E1Number}"
-    : $"STM {e1.Stm.Number} — E1 {e1.E1Number}"
+    : $"OP {e1.Stm.Number} — E1 {e1.E1Number}"
     })
         .ToListAsync();
 
@@ -1446,11 +1451,11 @@ e1.LinkId ==
     IReadOnlyDictionary<Guid, MuxPort> stmPortLookup)
         {
             if (!e1.StmId.HasValue)
-                return $"{e1.Link.Name} Port {e1.E1Number}";
+                return $"{e1.Link.DisplayName} Port {e1.E1Number}";
 
             if (!stmPortLookup.TryGetValue(e1.StmId.Value, out var port))
             {
-                return $"STM {e1.Stm?.Number} (Not installed) " +
+                return $"OP {e1.Stm?.Number} (Not installed) " +
                        $"({e1.E1Number})";
             }
 

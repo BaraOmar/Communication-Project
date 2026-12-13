@@ -44,8 +44,8 @@ public static class MuxDisplay
             : $"{cardNumber}.{portNumber}";
 
         string name = string.IsNullOrWhiteSpace(linkStmNumber)
-            ? "STM"
-            : $"STM {linkStmNumber}";
+            ? "OP"
+            : $"OP {linkStmNumber}";
 
         return $"{name} ({position})";
     }

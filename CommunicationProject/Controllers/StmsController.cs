@@ -51,22 +51,12 @@ public class StmsController : Controller
 
             var normalizedSearch = search;
 
-            // User can type "STM 1"
-            if (normalizedSearch.StartsWith(
-                "STM ",
-                StringComparison.OrdinalIgnoreCase))
-            {
-                normalizedSearch =
-                    normalizedSearch[4..].Trim();
+            if (normalizedSearch.StartsWith("OP ", StringComparison.OrdinalIgnoreCase))
+                normalizedSearch = normalizedSearch[3..].Trim();
+            else if (normalizedSearch.StartsWith("STM ", StringComparison.OrdinalIgnoreCase))
+                normalizedSearch = normalizedSearch[4..].Trim();
 
-                query = query.Where(stm =>
-                    stm.Number.StartsWith(normalizedSearch));
-            }
-            else
-            {
-                query = query.Where(stm =>
-                    stm.Number.StartsWith(normalizedSearch));
-            }
+            query = query.Where(stm => stm.Number.StartsWith(normalizedSearch));
         }
 
         if (!string.IsNullOrWhiteSpace(siteId))
@@ -180,7 +170,7 @@ public class StmsController : Controller
     public IActionResult Create()
     {
         TempData["ErrorMessage"] =
-            "STM records are created automatically with a communication link.";
+            "OP records are created automatically with a communication link.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -189,7 +179,7 @@ public class StmsController : Controller
     public IActionResult Edit(Guid? id)
     {
         TempData["ErrorMessage"] =
-            "Automatically generated STM records cannot be edited individually.";
+            "Automatically generated OP records cannot be edited individually.";
 
         return id.HasValue
             ? RedirectToAction(nameof(Details), new { id })
@@ -200,7 +190,7 @@ public class StmsController : Controller
     public IActionResult Delete(Guid? id)
     {
         TempData["ErrorMessage"] =
-            "Automatically generated STM records cannot be deleted individually.";
+            "Automatically generated OP records cannot be deleted individually.";
 
         return id.HasValue
             ? RedirectToAction(nameof(Details), new { id })

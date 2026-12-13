@@ -13,8 +13,8 @@ public sealed class CreateE1InventoryViewModel
     [Display(Name = "Site")]
     public string SiteId { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "STM is required.")]
-    [Display(Name = "STM")]
+    [Required(ErrorMessage = "OP is required.")]
+    [Display(Name = "OP")]
     public Guid? StmId { get; set; }
 
     [ValidateNever]

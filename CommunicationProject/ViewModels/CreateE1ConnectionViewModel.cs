@@ -8,16 +8,16 @@ public sealed class CreateE1ConnectionViewModel : IValidatableObject
 {
     public Guid LinkId { get; set; }
 
-    [Required(ErrorMessage = "Source STM is required.")]
-    [Display(Name = "STM From")]
+    [Required(ErrorMessage = "Source OP is required.")]
+    [Display(Name = "OP From")]
     public Guid? FromStmId { get; set; }
 
     [Required(ErrorMessage = "Source E1 is required.")]
     [Display(Name = "Available E1 From")]
     public Guid? FromE1Id { get; set; }
 
-    [Required(ErrorMessage = "Destination STM is required.")]
-    [Display(Name = "STM To")]
+    [Required(ErrorMessage = "Destination OP is required.")]
+    [Display(Name = "OP To")]
     public Guid? ToStmId { get; set; }
 
     [Required(ErrorMessage = "Destination E1 is required.")]
@@ -69,7 +69,7 @@ public sealed class CreateE1ConnectionViewModel : IValidatableObject
             FromStmId.Value == ToStmId.Value)
         {
             yield return new ValidationResult(
-                "The source STM and destination STM cannot be the same.",
+                "The source OP and destination OP cannot be the same.",
                 new[] { nameof(ToStmId) });
         }
 

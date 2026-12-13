@@ -67,7 +67,7 @@ public class MuxPortsController : Controller
         if (port.MuxCard.Category != CardCategory.STM)
         {
             TempData["ErrorMessage"] =
-                "STMs can only be assigned to STM cards.";
+                "OPs can only be assigned to OP cards.";
 
             return RedirectToAction(
                 "Details",
@@ -82,7 +82,7 @@ public class MuxPortsController : Controller
         if (port.StmId.HasValue)
         {
             TempData["ErrorMessage"] =
-                "This port already has an STM assigned.";
+                "This port already has an OP assigned.";
 
             return RedirectToAction(
                 "Details",
@@ -135,10 +135,11 @@ public class MuxPortsController : Controller
                         Value = stm.Id.ToString(),
 
                         Text =
-                            "STM " +
+                            "OP " +
                             stm.Number +
                             " — " +
-                            stm.Link.Name
+                            CommunicationLink.FormatDisplayName(
+                                stm.Link.Name, stm.Link.SiteFromId, stm.Link.SiteToId)
                     })
 
                 .ToListAsync()
@@ -178,7 +179,7 @@ public class MuxPortsController : Controller
         {
             ModelState.AddModelError(
                 string.Empty,
-                "STMs can only be assigned to STM cards.");
+                "OPs can only be assigned to OP cards.");
         }
 
         /*
@@ -188,7 +189,7 @@ public class MuxPortsController : Controller
         {
             ModelState.AddModelError(
                 string.Empty,
-                "This port already has an STM assigned.");
+                "This port already has an OP assigned.");
         }
 
         var stm = model.StmId.HasValue
@@ -202,7 +203,7 @@ public class MuxPortsController : Controller
         {
             ModelState.AddModelError(
                 nameof(model.StmId),
-                "The selected STM is invalid.");
+                "The selected OP is invalid.");
         }
         else
         {
@@ -217,7 +218,7 @@ public class MuxPortsController : Controller
             {
                 ModelState.AddModelError(
                     nameof(model.StmId),
-                    "The selected STM does not belong to this MUX site.");
+                    "The selected OP does not belong to this MUX site.");
             }
 
             /*
@@ -234,14 +235,14 @@ public class MuxPortsController : Controller
             {
                 ModelState.AddModelError(
                     nameof(model.StmId),
-                    "This STM is already assigned to another MUX port.");
+                    "This OP is already assigned to another MUX port.");
             }
         }
 
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] =
-                "The STM could not be assigned to this port.";
+                "The OP could not be assigned to this port.";
 
             return RedirectToAction(
                 "Details",
@@ -257,7 +258,7 @@ public class MuxPortsController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] =
-            $"STM {stm.Number} was assigned to Port {port.PortNumber}.";
+            $"OP {stm.Number} was assigned to Port {port.PortNumber}.";
 
         return RedirectToAction(
             "Details",
@@ -330,7 +331,8 @@ public class MuxPortsController : Controller
                 e1.Id,
                 e1.E1Number,
                 StmNumber = e1.Stm!.Number,
-                LinkName = e1.Link.Name,
+                LinkName = CommunicationLink.FormatDisplayName(
+                    e1.Link.Name, e1.Link.SiteFromId, e1.Link.SiteToId),
                 ShelfNumber = stmPort.MuxCard.ShelfNumber,
                 CardNumber = stmPort.MuxCard.SlotNumber,
                 stmPort.PortNumber
@@ -521,7 +523,7 @@ public class MuxPortsController : Controller
 
         if (!port.StmId.HasValue)
         {
-            TempData["ErrorMessage"] = "This port has no STM assigned.";
+            TempData["ErrorMessage"] = "This port has no OP assigned.";
 
             return RedirectToAction(
                 "Details", "MuxCards", new { id = port.MuxCardId });
@@ -550,7 +552,7 @@ public class MuxPortsController : Controller
         if (inUse || hasLtuAssignments || port.E1Id.HasValue)
         {
             TempData["ErrorMessage"] =
-                "Release this STM's customer connections and LTU assignments first.";
+                "Release this OP's customer connections and LTU assignments first.";
 
             return RedirectToAction(
                 "Details", "MuxCards", new { id = port.MuxCardId });
@@ -563,7 +565,7 @@ public class MuxPortsController : Controller
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        TempData["SuccessMessage"] = "STM assignment released.";
+        TempData["SuccessMessage"] = "OP assignment released.";
 
         return RedirectToAction(
             "Details", "MuxCards", new { id = port.MuxCardId });

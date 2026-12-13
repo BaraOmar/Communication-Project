@@ -288,7 +288,7 @@
                         </h3>
 
                         <p>
-                            Each STM automatically generates
+                            Each OP automatically generates
                             63 E1 channels.
                         </p>
 
@@ -343,14 +343,14 @@
 
                         <label asp-for="StmCount"
                                class="links-form-label">
-                            Number of STMs
+                            Number of OPs
                         </label>
 
                         <select asp-for="StmCount"
                                 class="links-form-select">
 
                             <option value="">
-                                Select number of STMs
+                                Select number of OPs
                             </option>
 
                             @for (int number = 1;
@@ -386,7 +386,7 @@
                         </div>
 
                         <p class="links-inventory-note-text">
-                            STMs are distributed across the
+                            OPs are distributed across the
                             selected cards using round-robin order.
                         </p>
 
@@ -411,7 +411,7 @@
 
                         <p>
                             E1 channels are created directly
-                            without STMs.
+                            without OPs.
                         </p>
 
                     </div>

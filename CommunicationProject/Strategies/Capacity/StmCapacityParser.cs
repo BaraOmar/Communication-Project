@@ -19,6 +19,9 @@ public static class StmCapacityParser
             RegexOptions.CultureInvariant |
             RegexOptions.Compiled);
 
+    public static string DisplayCapacity(string capacity) =>
+        StmRegex.Replace(capacity, "OP");
+
     public static bool CanHandle(string? capacity)
     {
         return !string.IsNullOrWhiteSpace(capacity) &&

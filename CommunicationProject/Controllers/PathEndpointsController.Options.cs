@@ -78,9 +78,9 @@ public partial class PathEndpointsController
 
                     model.EndpointDescription =
                         $"Site {target.SiteId} — " +
-                        $"{target.E1.Link.Name} — " +
-                        $"STM {stmNumber} E1 ({target.E1.E1Number}) — " +
-                        "This STM is not installed on a MUX.";
+                        $"{target.E1.Link.DisplayName} — " +
+                        $"OP {stmNumber} E1 ({target.E1.E1Number}) — " +
+                        "This OP is not installed on a MUX.";
                 }
                 else
                 {
@@ -90,7 +90,7 @@ public partial class PathEndpointsController
                     if (card.Mux.SiteId != target.SiteId)
                     {
                         throw new InvalidDataException(
-                            $"The endpoint is at site {target.SiteId}, but its STM " +
+                            $"The endpoint is at site {target.SiteId}, but its OP " +
                             $"is installed on a MUX at site {card.Mux.SiteId}.");
                     }
 
@@ -105,7 +105,7 @@ public partial class PathEndpointsController
                             item.Category == CardCategory.LTU, ct))
                     {
                         throw new InvalidDataException(
-                            "The MUX containing this STM has no LTU card.");
+                            "The MUX containing this OP has no LTU card.");
                     }
 
                     model.MuxOptions = model.MuxOptions
@@ -127,7 +127,7 @@ public partial class PathEndpointsController
 
                     model.EndpointDescription =
                         $"Site {target.SiteId} — " +
-                        $"{target.E1.Link.Name} — " +
+                        $"{target.E1.Link.DisplayName} — " +
                         $"{stmDisplay} {e1Display}";
                 }
             }
@@ -200,7 +200,7 @@ public partial class PathEndpointsController
                 physicalNumbers.Length != 2)
             {
                 throw new InvalidDataException(
-                    "Configure this Tellab's two physical STM numbers.");
+                    "Configure this Tellab's two physical OP numbers.");
             }
 
             Guid? assignedPortId = null;
@@ -318,7 +318,8 @@ public partial class PathEndpointsController
             {
                 StmId = port.StmId!.Value,
                 port.Stm!.LinkId,
-                LinkName = port.Stm.Link.Name,
+                LinkName = CommunicationLink.FormatDisplayName(
+                    port.Stm.Link.Name, port.Stm.Link.SiteFromId, port.Stm.Link.SiteToId),
                 RemoteSite = port.Stm.Link.SiteToId,
                 StmNumber = port.Stm.Number,
                 Shelf = port.MuxCard.ShelfNumber,

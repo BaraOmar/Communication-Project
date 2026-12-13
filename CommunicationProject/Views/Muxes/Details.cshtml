@@ -62,7 +62,7 @@
             <strong>@stmPorts</strong>
         </div>
         <div class="mux-summary-item">
-            <span>E1 Channel Capacity</span>
+            <span>E1 Capacity</span>
             <strong>@(stmPorts * 63)</strong>
         </div>
         <div class="mux-summary-item">
@@ -76,10 +76,10 @@
         <section class="mux-install-card">
             <h2>Physical STM Group</h2>
             <p>
-                STM @Model.FirstPhysicalStmNumber
+                OP @Model.FirstPhysicalStmNumber
                 → VC4 @(Model.FirstPhysicalStmNumber - 1)
                 ·
-                STM @Model.SecondPhysicalStmNumber
+                OP @Model.SecondPhysicalStmNumber
                 → VC4 @(Model.SecondPhysicalStmNumber - 1)
             </p>
             <p>Either physical VC4 can use either LTU card.</p>
@@ -109,7 +109,7 @@
                 <div class="card mb-3">
                     <div class="card-body">
                         <h3>
-                            @card.Category —
+                            @(card.Category == CardCategory.STM ? "STM" : card.Category.ToString()) —
                             @MuxDisplay.CardPosition(card)
                         </h3>
 
@@ -136,7 +136,7 @@
                                         port.PhysicalStmNumber);
 
                                 string resource = port.Stm != null
-                                    ? port.Stm.Link.Name
+                                    ? port.Stm.Link.DisplayName
                                     : port.E1 != null
                                         ? $"E1 {port.E1.E1Number}"
                                         : "Unassigned";

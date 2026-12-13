@@ -1,6 +1,7 @@
 ﻿@model CommunicationProject.Models.E1
 @using CommunicationProject.Models
 @using CommunicationProject.Security
+@using CommunicationProject.Services.Muxes
 @{
     ViewData["Title"] = "E1 Details";
 
@@ -32,6 +33,7 @@
 }
 @{
     var muxPort = ViewBag.MuxPort as MuxPort;
+    var transportPort = ViewBag.TransportMuxPort as MuxPort;
 }
 @section Styles {
     <link rel="stylesheet"
@@ -80,7 +82,7 @@
                     <h2 class="e1-details-main-title">
                         @if (Model.Stm is not null)
                         {
-                            <text>STM @Model.Stm.Number</text>
+                            <text>OP @Model.Stm.Number</text>
                         }
                         else
                         {
@@ -89,7 +91,7 @@
                     </h2>
 
                     <div class="e1-details-caption">
-                        @Model.Link.Name
+                        @Model.Link.DisplayName
                     </div>
 
                 </div>
@@ -175,13 +177,13 @@
                 <div>
 
                     <div class="e1-detail-label">
-                        STM
+                        OP
                     </div>
 
                     <div class="e1-detail-value">
                         @if (Model.Stm is not null)
                         {
-                            <text>STM @Model.Stm.Number</text>
+                            <text>OP @Model.Stm.Number</text>
                         }
                         else
                         {
@@ -199,7 +201,7 @@
                     </div>
 
                     <div class="e1-detail-value">
-                        @Model.Link.Name
+                        @Model.Link.DisplayName
                     </div>
 
                 </div>
@@ -292,7 +294,7 @@
 
                             @if (Model.ConnectedE1.Stm is not null)
                             {
-                                <text> · STM @Model.ConnectedE1.Stm.Number</text>
+                                <text> · OP @Model.ConnectedE1.Stm.Number</text>
                             }
                             else
                             {
@@ -369,61 +371,56 @@
             </div>
 
         </div>
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-4">
+        <div class="e1-details-section">
+            <h3 class="e1-section-title">MUX Position</h3>
 
-                <h3 class="mb-4">
-                    MUX Connection
-                </h3>
+            @if (transportPort == null && muxPort == null)
+            {
+                <p class="text-muted mb-0">No MUX position is assigned to this E1.</p>
+            }
+            else
+            {
+                <div class="e1-details-grid">
+                    @if (transportPort != null)
+                    {
+                        var card = transportPort.MuxCard;
+                        var mux = card.Mux;
+                        var position = MuxDisplay.StmLabel(
+                            mux.Model, card.ShelfNumber, card.SlotNumber,
+                            transportPort.PortNumber, Model.Stm?.Number);
 
-                @if (muxPort != null)
-                {
-                    <div class="row g-4">
-
-                        <div class="col-md-4">
-                            <div class="text-muted small">
-                                MUX
-                            </div>
-
-                            <div class="fw-semibold">
-                                @muxPort.MuxCard.Mux.Name
-                            </div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <div class="text-muted small">
-                                Location
-                            </div>
-
-                            <div class="fw-semibold">
-
-                                @muxPort.Location
-
+                        <div>
+                            <div class="e1-detail-label">OP channel</div>
+                            <div class="e1-detail-value">
+                                <a asp-controller="Muxes" asp-action="Details" asp-route-id="@mux.Id">
+                                    @mux.Name
+                                </a>
+                                · @position @MuxDisplay.E1Label(mux.Model, Model.E1Number)
                             </div>
                         </div>
+                    }
+                    @if (muxPort != null)
+                    {
+                        var card = muxPort.MuxCard;
+                        var mux = card.Mux;
+                        var position = card.Category == CardCategory.LTU
+                            ? MuxDisplay.LtuLabel(
+                                mux.Model, card.ShelfNumber, card.SlotNumber,
+                                muxPort.PortNumber, muxPort.PhysicalStmNumber)
+                            : $"{MuxDisplay.CardPosition(card)} · Port {muxPort.PortNumber}";
 
-                        <div class="col-md-4">
-                            <div class="text-muted small">
-                                Physical Position
-                            </div>
-
-                            <div class="fw-semibold">
-
-                                @muxPort.PhysicalPosition
-
+                        <div>
+                            <div class="e1-detail-label">Direct E1 port</div>
+                            <div class="e1-detail-value">
+                                <a asp-controller="Muxes" asp-action="Details" asp-route-id="@mux.Id">
+                                    @mux.Name
+                                </a>
+                                · @position
                             </div>
                         </div>
-
-                    </div>
-                }
-                else
-                {
-                    <div class="text-muted">
-                        This E1 is not connected to a MUX port.
-                    </div>
-                }
-
-            </div>
+                    }
+                </div>
+            }
         </div>
 
         <!-- Footer -->
@@ -464,7 +461,7 @@
                            asp-action="Details"
                            asp-route-id="@Model.StmId.Value"
                            class="e1-details-primary">
-                        View STM
+                        View OP
                     </a>
                 }
 

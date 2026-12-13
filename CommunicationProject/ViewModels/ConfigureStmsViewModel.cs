@@ -10,15 +10,15 @@ public sealed class ConfigureStmsViewModel
     [Range(
         1,
         100,
-        ErrorMessage = "The number of STMs must be between 1 and 100.")]
-    [Display(Name = "STMs for Site From")]
+        ErrorMessage = "The number of OPs must be between 1 and 100.")]
+    [Display(Name = "OPs for Site From")]
     public int SiteFromStmCount { get; set; } = 1;
 
     [Range(
         1,
         100,
-        ErrorMessage = "The number of STMs must be between 1 and 100.")]
-    [Display(Name = "STMs for Site To")]
+        ErrorMessage = "The number of OPs must be between 1 and 100.")]
+    [Display(Name = "OPs for Site To")]
     public int SiteToStmCount { get; set; } = 1;
 
     public string LinkName { get; set; } = string.Empty;

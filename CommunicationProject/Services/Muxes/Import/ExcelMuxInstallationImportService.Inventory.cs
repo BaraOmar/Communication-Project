@@ -197,7 +197,7 @@ public sealed partial class ExcelMuxInstallationImportService
             {
                 return (
                     null,
-                    "An incomplete STM pair already exists. Repair it first.");
+                    "An incomplete OP pair already exists. Repair it first.");
             }
 
             return (local, string.Empty);

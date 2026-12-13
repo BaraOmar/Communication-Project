@@ -93,7 +93,7 @@ public sealed class ExcelCommunicationLinkImportService
             {
                 return ExcelCommunicationLinkImportResult.Failure(
                     $"Excel row {excelRowNumber}: " +
-                    "STM capacity must be between 1 and 100.");
+                    "OP capacity must be between 1 and 100.");
             }
         }
 

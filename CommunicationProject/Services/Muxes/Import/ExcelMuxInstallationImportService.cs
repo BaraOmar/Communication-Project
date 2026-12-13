@@ -164,7 +164,7 @@ public sealed partial class ExcelMuxInstallationImportService
             if (firstStmRows.TryGetValue(stm.Id, out int firstStmRow))
             {
                 row.Result =
-                    $"Duplicate STM. First occurrence: Excel row {firstStmRow}.";
+                    $"Duplicate OP. First occurrence: Excel row {firstStmRow}.";
 
                 continue;
             }
@@ -226,7 +226,7 @@ public sealed partial class ExcelMuxInstallationImportService
             if (card != null && card.Category != CardCategory.STM)
             {
                 row.Result =
-                    "This card position is occupied by a non-STM card.";
+                    "This card position is occupied by a non-OP card.";
 
                 continue;
             }
@@ -296,7 +296,7 @@ public sealed partial class ExcelMuxInstallationImportService
                     out Guid assignedPortId) &&
                 assignedPortId != port.Id)
             {
-                row.Result = "STM is already installed on another port.";
+                row.Result = "OP is already installed on another port.";
                 continue;
             }
 

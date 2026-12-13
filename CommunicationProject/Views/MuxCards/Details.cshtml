@@ -74,7 +74,7 @@
                 </span>
 
                 <h1>
-                    @Model.Category Card
+                    @(Model.Category == CardCategory.STM ? "STM" : Model.Category.ToString()) Card
                 </h1>
 
                 <p>
@@ -85,7 +85,7 @@
 
 
             <span class="mux-card-category-badge">
-                @Model.Category
+                @(Model.Category == CardCategory.STM ? "STM" : Model.Category.ToString())
             </span>
 
         </div>
@@ -228,7 +228,7 @@
                         </span>
 
                         <strong>
-                            @Model.Category
+                            @(Model.Category == CardCategory.STM ? "STMs" : Model.Category.ToString())
                         </strong>
 
                         <small>
@@ -381,31 +381,23 @@
 
 
                     <!-- =====================================
-                         STM Card
+                         OP Card
                          ===================================== -->
                     @if (isStmCard)
                     {
                         <div class="mux-card-resource">
 
                             <span class="mux-card-resource-label">
-                                STM Resource
+                                OP Resource
                             </span>
 
                             @if (port.Stm != null)
                             {
-                                var stmLink = port.Stm.Link;
-
-                                string linkDisplayName = stmLink.Name.StartsWith(
-                                    "Imported SDH ",
-                                    StringComparison.OrdinalIgnoreCase)
-                                        ? $"SDH ({stmLink.SiteFromId} - {stmLink.SiteToId})"
-                                        : stmLink.Name;
-
                                 <div class="mux-card-resource-main">
 
                                     <div>
                                         <strong>
-                                            @linkDisplayName — OP @port.Stm.Number
+                                            @port.Stm.Link.DisplayName — OP @port.Stm.Number
                                         </strong>
 
                                         <span>
@@ -421,7 +413,7 @@
                                     <a asp-controller="Stms"
                                            asp-action="Details"
                                            asp-route-id="@port.Stm.Id">
-                                        View STM
+                                        View OP
                                     </a>
 
                                 </div>
@@ -432,7 +424,7 @@
                                         <span>Communication Link</span>
 
                                         <strong>
-                                            @linkDisplayName
+                                            @port.Stm.Link.DisplayName
                                         </strong>
                                     </div>
 
@@ -458,8 +450,8 @@
 
                                         <button type="submit"
                                                 class="mux-card-danger-btn"
-                                                onclick="return confirm('Release this STM from the MUX port?');">
-                                            Release STM
+                                                onclick="return confirm('Release this OP from the MUX port?');">
+                                            Release OP
                                         </button>
 
                                     </form>
@@ -470,11 +462,11 @@
                                 <div class="mux-card-resource-empty">
 
                                     <strong>
-                                        No STM assigned
+                                        No OP assigned
                                     </strong>
 
                                     <span>
-                                        This STM port is available.
+                                        This OP port is available.
                                     </span>
 
                                 </div>
@@ -485,7 +477,7 @@
                                            asp-action="AssignStm"
                                            asp-route-id="@port.Id"
                                            class="mux-primary-btn">
-                                        Assign STM
+                                        Assign OP
                                     </a>
                                 }
                             }

@@ -35,6 +35,19 @@ public class CommunicationLink : IValidatableObject
     [Display(Name = "Link Name")]
     public string Name { get; set; } = string.Empty;
 
+    [NotMapped]
+    public string DisplayName => FormatDisplayName(Name, SiteFromId, SiteToId);
+
+    public static string FormatDisplayName(string name, string siteFromId, string siteToId)
+    {
+        const string prefix = "Imported SDH ";
+
+        return name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+               Guid.TryParseExact(name[prefix.Length..], "N", out _)
+            ? $"SDH ({siteFromId} - {siteToId})"
+            : name;
+    }
+
     public bool AllowDuplicateName { get; set; }
 
     [Required]

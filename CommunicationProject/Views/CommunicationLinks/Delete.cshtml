@@ -1,4 +1,5 @@
 ﻿@model CommunicationProject.Models.CommunicationLink
+@using CommunicationProject.Strategies.Capacity
 
 @{
     ViewData["Title"] = "Delete Communication Link";
@@ -92,7 +93,7 @@
                 <p class="link-delete-warning-text">
                     Deleting this communication link removes
                     both directional records together with
-                    their related STM and E1 inventory.
+                    their related OP and E1 inventory.
                 </p>
 
             </div>
@@ -113,7 +114,7 @@
                 <div>
 
                     <div class="link-delete-name">
-                        @Model.Name
+                        @Model.DisplayName
                     </div>
 
                     <div class="link-delete-caption">
@@ -193,7 +194,7 @@
 
                         @(string.IsNullOrWhiteSpace(Model.Capacity)
                             ? "—"
-                            : Model.Capacity)
+                            : StmCapacityParser.DisplayCapacity(Model.Capacity))
 
                     </div>
 
@@ -212,7 +213,7 @@
                 <div>
 
                     <strong>
-                        @totalStmCount STM records
+                        @totalStmCount OP records
                     </strong>
 
                     <span>

@@ -2,7 +2,7 @@
 @using CommunicationProject.Models
 
 @{
-    ViewData["Title"] = "STM Details";
+    ViewData["Title"] = "OP Details";
 
     bool isConnected = Model.ConnectedStm != null;
 }
@@ -24,15 +24,15 @@
 
         <a asp-action="Index"
                class="stm-back-link">
-            ← STMs
+            ← OPs
         </a>
 
         <h1 class="stm-details-title">
-            STM details
+            OP details
         </h1>
 
         <p class="stm-details-subtitle">
-            View the STM route, connection and channel information.
+            View the OP route, connection and channel information.
         </p>
 
     </div>
@@ -46,13 +46,13 @@
             <div class="stm-details-identity">
 
                 <span class="stm-details-number">
-                    STM @Model.Number
+                    OP @Model.Number
                 </span>
 
                 <div>
 
                     <h2 class="stm-details-link-name">
-                        @Model.Link.Name
+                        @Model.Link.DisplayName
                     </h2>
 
                     <div class="stm-details-link-caption">
@@ -128,7 +128,7 @@
         <div class="stm-details-section">
 
             <h3 class="stm-section-title">
-                STM information
+                OP information
             </h3>
 
 
@@ -137,7 +137,7 @@
                 <div>
 
                     <div class="stm-detail-label">
-                        STM Number
+                        OP Number
                     </div>
 
                     <div class="stm-detail-value">
@@ -154,7 +154,7 @@
                     </div>
 
                     <div class="stm-detail-value">
-                        @Model.Link.Name
+                        @Model.Link.DisplayName
                     </div>
 
                 </div>
@@ -256,7 +256,7 @@
                         </div>
 
                         <div class="stm-connected-description">
-                            This STM is not connected to a MUX port.
+                            This OP is not connected to a MUX port.
                         </div>
 
                     </div>
@@ -270,7 +270,7 @@
         <div class="stm-details-section">
 
             <h3 class="stm-section-title">
-                Opposite STM
+                Opposite OP
             </h3>
 
 
@@ -281,7 +281,7 @@
                     <div class="stm-connected-main">
 
                         <div class="stm-connected-title">
-                            STM @Model.ConnectedStm.Number
+                            OP @Model.ConnectedStm.Number
                         </div>
 
                         @if (Model.ConnectedStm.Link != null)
@@ -301,7 +301,7 @@
                     <a asp-action="Details"
                            asp-route-id="@Model.ConnectedStm.Id"
                            class="stm-connected-link">
-                        View STM
+                        View OP
                     </a>
 
                 </div>
@@ -313,11 +313,11 @@
                     <div class="stm-connected-main">
 
                         <div class="stm-connected-title">
-                            No connected STM
+                            No connected OP
                         </div>
 
                         <div class="stm-connected-description">
-                            This STM currently has no opposite endpoint.
+                            This OP currently has no opposite endpoint.
                         </div>
 
                     </div>
@@ -343,7 +343,7 @@
         </div>
 
         <div class="stm-e1-caption">
-            Physical and logical E1 channels assigned to this STM.
+            Physical and logical E1 channels assigned to this OP.
         </div>
     </div>
 
@@ -442,7 +442,7 @@
                         </div>
 
                         <div class="stm-connected-description">
-                            This STM currently has no E1 channels.
+                            This OP currently has no E1 channels.
                         </div>
 
                     </div>
@@ -458,7 +458,7 @@
 
             <a asp-action="Index"
                    class="stm-details-secondary">
-                Back to STMs
+                Back to OPs
             </a>
 
 

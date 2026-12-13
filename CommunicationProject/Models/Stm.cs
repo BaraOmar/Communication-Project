@@ -29,17 +29,17 @@ namespace CommunicationProject.Models;
 public class Stm : IValidatableObject
 {
     [Key]
-    [Display(Name = "STM ID")]
+    [Display(Name = "OP ID")]
     public Guid Id { get; set; }
 
-    [Required(ErrorMessage = "STM number is required.")]
+    [Required(ErrorMessage = "OP number is required.")]
     [StringLength(
         20,
-        ErrorMessage = "STM number cannot exceed 20 characters.")]
+        ErrorMessage = "OP number cannot exceed 20 characters.")]
     [RegularExpression(
         @"^[1-9][0-9]*$",
-        ErrorMessage = "STM number must be a positive whole number.")]
-    [Display(Name = "STM Number")]
+        ErrorMessage = "OP number must be a positive whole number.")]
+    [Display(Name = "OP Number")]
     public string Number { get; set; } = string.Empty;
 
     /*
@@ -67,7 +67,7 @@ public class Stm : IValidatableObject
      *                 ↕
      * Zarqa -> Amman / STM 1
      */
-    [Display(Name = "Connected STM")]
+    [Display(Name = "Connected OP")]
     public Guid? ConnectedStmId { get; set; }
 
     [ForeignKey(nameof(ConnectedStmId))]
@@ -84,7 +84,7 @@ public class Stm : IValidatableObject
         if (Id == Guid.Empty)
         {
             yield return new ValidationResult(
-                "STM ID is required.",
+                "OP ID is required.",
                 new[] { nameof(Id) });
         }
 
@@ -99,7 +99,7 @@ public class Stm : IValidatableObject
             ConnectedStmId.Value == Guid.Empty)
         {
             yield return new ValidationResult(
-                "The connected STM is invalid.",
+                "The connected OP is invalid.",
                 new[] { nameof(ConnectedStmId) });
         }
 
@@ -107,7 +107,7 @@ public class Stm : IValidatableObject
             ConnectedStmId.Value == Id)
         {
             yield return new ValidationResult(
-                "An STM cannot connect to itself.",
+                "An OP cannot connect to itself.",
                 new[] { nameof(ConnectedStmId) });
         }
     }

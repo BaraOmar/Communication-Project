@@ -187,7 +187,7 @@ public sealed partial class ExcelCommunicationPathImportService
         {
             throw new InvalidDataException(
                 $"Data row {dataRow}, {side} side: " +
-                $"STM/E1 not found or ambiguous at site {siteId}.");
+                $"OP/E1 not found or ambiguous at site {siteId}.");
         }
 
         var e1 = matches[0];
@@ -216,7 +216,7 @@ public sealed partial class ExcelCommunicationPathImportService
         {
             throw new InvalidDataException(
                 $"Data row {dataRow}: the selected SDH endpoint " +
-                "has no STM or opposite E1.");
+                "has no OP or opposite E1.");
         }
 
         var ports = await _context.MuxPorts
@@ -238,7 +238,7 @@ public sealed partial class ExcelCommunicationPathImportService
         if (ports.Count != 1)
         {
             throw new InvalidDataException(
-                $"Data row {dataRow}: no unique STM port " +
+                $"Data row {dataRow}: no unique OP port " +
                 $"is installed at site {local.Link.SiteFromId}.");
         }
 

@@ -1,7 +1,7 @@
 ﻿@model CommunicationProject.ViewModels.StmIndexViewModel
 
 @{
-    ViewData["Title"] = "STMs";
+    ViewData["Title"] = "OPs";
 }
 
 @section Styles {
@@ -18,11 +18,11 @@
         <div>
 
             <h1 class="stms-title">
-                STMs
+                OPs
             </h1>
 
             <p class="stms-subtitle">
-                View STM units generated from communication links
+                View OP units generated from communication links
                 and their connected endpoints.
             </p>
 
@@ -54,7 +54,7 @@
                            name="search"
                            value="@Model.Search"
                            class="stms-input"
-                           placeholder="STM, link or site..." />
+                           placeholder="OP, link or site..." />
 
                 </div>
 
@@ -170,7 +170,7 @@
         <div class="stms-table-header">
 
             <h2 class="stms-table-title">
-                All STMs
+                All OPs
             </h2>
 
             <span class="stms-count">
@@ -189,7 +189,7 @@
                     <tr>
 
                         <th>
-                            STM
+                            OP
                         </th>
 
                         <th>
@@ -201,7 +201,7 @@
                         </th>
 
                         <th>
-                            Connected STM
+                            Connected OP
                         </th>
 
                         <th class="text-end">
@@ -225,7 +225,7 @@
                                 <td>
 
                                     <span class="stm-number">
-                                        STM @stm.Number
+                                        OP @stm.Number
                                     </span>
 
                                 </td>
@@ -275,7 +275,7 @@
                                         <div class="stm-connected">
 
                                             <span class="stm-connected-number">
-                                                STM @stm.ConnectedStm.Number
+                                                OP @stm.ConnectedStm.Number
                                             </span>
 
                                             @if (stm.ConnectedStm.Link?.SiteFrom != null)
@@ -323,7 +323,7 @@
                                 class="stms-empty">
 
                                 <div class="stms-empty-title">
-                                    No STMs found
+                                    No OPs found
                                 </div>
 
                                 <p class="stms-empty-text">

@@ -20,7 +20,7 @@ public class AssignStmToMuxPortViewModel
 
 
     [Required]
-    [Display(Name = "STM")]
+    [Display(Name = "OP")]
     public Guid? StmId { get; set; }
 
     public List<SelectListItem> StmOptions { get; set; }

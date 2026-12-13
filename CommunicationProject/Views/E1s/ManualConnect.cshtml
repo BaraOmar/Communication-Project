@@ -55,7 +55,7 @@
                                         asp-items="Model.FromStmOptions"
                                         class="form-select">
                                     <option value="">
-                                        -- Select Source STM --
+                                        -- Select Source OP --
                                     </option>
                                 </select>
 
@@ -120,7 +120,7 @@
                                         asp-items="Model.ToStmOptions"
                                         class="form-select">
                                     <option value="">
-                                        -- Select Destination STM --
+                                        -- Select Destination OP --
                                     </option>
                                 </select>
 
@@ -227,7 +227,7 @@
                 async function loadStms(siteId, stmSelect, e1Select) {
                     clearDropdown(
                         stmSelect,
-                        "-- Select STM --"
+                        "-- Select OP --"
                     );
 
                     clearDropdown(
@@ -247,7 +247,7 @@
                         );
 
                         if (!response.ok) {
-                            throw new Error("Unable to load STMs.");
+                            throw new Error("Unable to load OPs.");
                         }
 
                         const records = await response.json();
@@ -255,7 +255,7 @@
                     }
                     catch (error) {
                         console.error(error);
-                        alert("The available STMs could not be loaded.");
+                        alert("The available OPs could not be loaded.");
                     }
                     finally {
                         stmSelect.disabled = false;
@@ -321,7 +321,7 @@
 
                         clearDropdown(
                             toStm,
-                            "-- Select Destination STM --"
+                            "-- Select Destination OP --"
                         );
 
                         clearDropdown(
@@ -348,7 +348,7 @@
 
                         clearDropdown(
                             fromStm,
-                            "-- Select Source STM --"
+                            "-- Select Source OP --"
                         );
 
                         clearDropdown(

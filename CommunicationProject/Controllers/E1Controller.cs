@@ -76,13 +76,10 @@ public class E1sController : Controller
                     e1.E1Number.StartsWith(normalizedSearch));
             }
 
-            // Allow searches such as "STM 1"
-            else if (normalizedSearch.StartsWith(
-                "STM ",
-                StringComparison.OrdinalIgnoreCase))
+            else if (normalizedSearch.StartsWith("OP ", StringComparison.OrdinalIgnoreCase) ||
+                     normalizedSearch.StartsWith("STM ", StringComparison.OrdinalIgnoreCase))
             {
-                normalizedSearch =
-                    normalizedSearch[4..].Trim();
+                normalizedSearch = normalizedSearch[(normalizedSearch.IndexOf(' ') + 1)..].Trim();
 
                 query = query.Where(e1 =>
                     e1.Stm != null &&
@@ -116,14 +113,16 @@ public class E1sController : Controller
         }
 
 
-        // Description
+        // The Description column displays the customer assigned to this E1.
         if (!string.IsNullOrWhiteSpace(description))
         {
             description = description.Trim();
 
             query = query.Where(e1 =>
-                e1.Description != null &&
-                e1.Description.Contains(description));
+                e1.ConnectionGroupId.HasValue &&
+                _context.CustomerConnections.Any(connection =>
+                    connection.ConnectionGroupId == e1.ConnectionGroupId.Value &&
+                    connection.Customer.Name.Contains(description)));
         }
 
 
@@ -260,9 +259,26 @@ public class E1sController : Controller
             .ToListAsync();
 
 
+        var groupIds = e1Channels
+            .Where(e1 => e1.ConnectionGroupId.HasValue)
+            .Select(e1 => e1.ConnectionGroupId!.Value)
+            .Distinct()
+            .ToArray();
+
+        var customerNames = new Dictionary<Guid, string>();
+        if (groupIds.Length > 0)
+        {
+            customerNames = await _context.CustomerConnections
+                .AsNoTracking()
+                .Where(connection => groupIds.Contains(connection.ConnectionGroupId))
+                .Select(connection => new { connection.ConnectionGroupId, connection.Customer.Name })
+                .ToDictionaryAsync(connection => connection.ConnectionGroupId, connection => connection.Name);
+        }
+
         var model = new E1IndexViewModel
         {
             E1Channels = e1Channels,
+            CustomerNamesByGroup = customerNames,
 
             Search = search,
             SiteFromId = siteFromId,
@@ -327,15 +343,19 @@ public class E1sController : Controller
             return NotFound();
         }
 
-        var muxPort = await _context.MuxPorts
+        var muxPorts = await _context.MuxPorts
             .AsNoTracking()
             .Include(port => port.MuxCard)
                 .ThenInclude(card => card.Mux)
-                    .ThenInclude(mux => mux.MuxType)
-            .FirstOrDefaultAsync(port =>
-                port.E1Id == e1.Id);
+            .Where(port =>
+                port.E1Id == e1.Id ||
+                (e1.StmId.HasValue && port.StmId == e1.StmId))
+            .ToListAsync();
 
-        ViewBag.MuxPort = muxPort;
+        ViewBag.MuxPort = muxPorts.FirstOrDefault(port => port.E1Id == e1.Id);
+        ViewBag.TransportMuxPort = e1.StmId.HasValue
+            ? muxPorts.FirstOrDefault(port => port.StmId == e1.StmId)
+            : null;
 
         return View(e1);
     }
@@ -477,7 +497,7 @@ public class E1sController : Controller
     public IActionResult Create()
     {
         TempData["ErrorMessage"] =
-            "E1 channels are created automatically with their STM records.";
+            "E1 channels are created automatically with their OP records.";
 
         return RedirectToAction(nameof(Index));
     }

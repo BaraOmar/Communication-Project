@@ -272,7 +272,7 @@ public sealed class PathEndpointService
                     port.MuxCard.Category == CardCategory.STM &&
                     port.MuxCard.MuxId == mux.Id &&
                     port.Stm!.LinkId == endpoint.LinkId, ct),
-                "The selected SDH STM must be installed on this MUX.");
+                "The selected SDH OP must be installed on this MUX.");
         }
 
         var ltu = await _context.MuxPorts

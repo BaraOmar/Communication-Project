@@ -32,7 +32,7 @@ public sealed record ExcelCommunicationLinkImportResult(
             $"{createdLinkTypes} link types created, " +
             $"{importedLinks} links imported, " +
             $"{skippedLinks} skipped, " +
-            $"{createdStms} STM records created, " +
+            $"{createdStms} OP records created, " +
             $"{createdE1s} E1 records created.");
     }
 

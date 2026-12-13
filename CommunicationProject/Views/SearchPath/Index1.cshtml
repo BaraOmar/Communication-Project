@@ -478,7 +478,7 @@
 
                                             @if (i < links.Length)
                                             {
-                                                @links[i]
+                                                @CommunicationLink.FormatDisplayName(links[i], parsedSites[i].Site, parsedSites[i + 1].Site)
                                             }
                                             else
                                             {
@@ -605,7 +605,7 @@
 
                                                                     @(e1.StmNumber == "Direct (PDH)"
                                                                         ? $"Direct (PDH) / E1 {e1.E1Number}"
-                                                                        : $"STM {e1.StmNumber} / E1 {e1.E1Number}")
+                                                                        : $"OP {e1.StmNumber} / E1 {e1.E1Number}")
                                                                 </div>
 
                                                                 @if (User.IsInRole("Admin") ||

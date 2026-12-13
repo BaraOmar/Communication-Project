@@ -8,7 +8,7 @@ namespace CommunicationProject.Services.CommunicationPaths.Import;
 public static class ExcelSiteCrossConnectionParser
 {
     private static readonly Regex StmPattern = Pattern(
-        @"^STM(?:\s+(?<stm>[1-9][0-9]*))?\s*" +
+        @"^(?:STM|OP)(?:\s+(?<stm>[1-9][0-9]*))?\s*" +
         @"\(\s*(?:(?<shelf>[1-9][0-9]*)\s*\.\s*)?" +
         @"(?<card>[1-9][0-9]*)\s*\.\s*" +
         @"(?<port>[1-9][0-9]*)\s*\)\s*" +
@@ -112,8 +112,8 @@ public static class ExcelSiteCrossConnectionParser
 
         InvalidDataException Invalid() => new(
             $"Data row {rowNumber}, {side} side: expected " +
-            "STM 1 (shelf.card.port) E1 (1.1.1), " +
-            "STM 1 (card.port) E1 (1.1.1), " +
+            "OP 1 (shelf.card.port) E1 (1.1.1), " +
+            "OP 1 (card.port) E1 (1.1.1), " +
             "VC4 5 E1 (1.1.1), or SCU I TU12 15. " +
             "An optional MUX name can precede ' — '.");
 

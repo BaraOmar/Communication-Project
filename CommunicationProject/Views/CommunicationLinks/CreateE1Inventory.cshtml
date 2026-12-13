@@ -7,7 +7,7 @@
 <h1>Create E1 Inventory</h1>
 
 <p class="text-muted">
-    Select a site and one of its STMs to generate the STM's 63 E1 channels.
+    Select a site and one of its OPs to generate the OP's 63 E1 channels.
 </p>
 
 <hr />
@@ -58,7 +58,7 @@
                         asp-items="Model.StmOptions"
                         class="form-select">
                     <option value="">
-                        -- Select STM --
+                        -- Select OP --
                     </option>
                 </select>
 
@@ -67,7 +67,7 @@
                 </span>
 
                 <div class="form-text">
-                    Only STMs without an existing E1 inventory are displayed.
+                    Only OPs without an existing E1 inventory are displayed.
                 </div>
             </div>
 
@@ -145,7 +145,7 @@
             }
 
             async function loadAvailableStms(siteId) {
-                resetStmDropdown("-- Select STM --");
+                resetStmDropdown("-- Select OP --");
 
                 if (!siteId) {
                     return;
@@ -163,7 +163,7 @@
 
                     if (!response.ok) {
                         throw new Error(
-                            "Unable to load the available STMs.");
+                            "Unable to load the available OPs.");
                     }
 
                     const records =
@@ -171,22 +171,22 @@
 
                     if (records.length === 0) {
                         resetStmDropdown(
-                            "-- No STMs Available --");
+                            "-- No OPs Available --");
 
                         return;
                     }
 
-                    resetStmDropdown("-- Select STM --");
+                    resetStmDropdown("-- Select OP --");
                     addStmOptions(records);
                 }
                 catch (error) {
                     console.error(error);
 
                     resetStmDropdown(
-                        "-- Unable to Load STMs --");
+                        "-- Unable to Load OPs --");
 
                     alert(
-                        "The available STMs could not be loaded.");
+                        "The available OPs could not be loaded.");
                 }
                 finally {
                     stmSelect.disabled = false;

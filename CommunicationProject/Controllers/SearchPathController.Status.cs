@@ -429,14 +429,14 @@ public partial class SearchPathController
             AddEndpoint(
                 segment.E1,
                 link.SiteFromId,
-                link.Name);
+                link.DisplayName);
 
             if (segment.E1.ConnectedE1 != null)
             {
                 AddEndpoint(
                     segment.E1.ConnectedE1,
                     link.SiteToId,
-                    link.Name);
+                    link.DisplayName);
             }
         }
 

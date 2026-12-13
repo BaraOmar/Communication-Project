@@ -5,6 +5,8 @@ namespace CommunicationProject.ViewModels
     public class E1IndexViewModel
     {
         public List<E1> E1Channels { get; set; } = new();
+        public IReadOnlyDictionary<Guid, string> CustomerNamesByGroup { get; set; } =
+            new Dictionary<Guid, string>();
 
         public string? Search { get; set; }
         public string? SiteFromId { get; set; }

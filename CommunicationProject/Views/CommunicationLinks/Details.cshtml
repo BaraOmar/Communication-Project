@@ -1,4 +1,5 @@
 ﻿@model CommunicationProject.Models.CommunicationLink
+@using CommunicationProject.Strategies.Capacity
 
 @{
     ViewData["Title"] = "Communication Link Details";
@@ -90,7 +91,7 @@
             <div>
 
                 <h2 class="link-details-name">
-                    @Model.Name
+                    @Model.DisplayName
                 </h2>
 
                 <div class="link-details-type">
@@ -177,7 +178,7 @@
                     </div>
 
                     <div class="link-detail-value">
-                        @Model.Name
+                        @Model.DisplayName
                     </div>
 
                 </div>
@@ -212,7 +213,7 @@
                         }
                         else
                         {
-                            @Model.Capacity
+                            @StmCapacityParser.DisplayCapacity(Model.Capacity)
                         }
 
                     </div>
@@ -280,7 +281,7 @@
                         </div>
 
                         <div class="link-inventory-caption">
-                            STMs · @primaryCardCount link cards
+                            OPs · @primaryCardCount link cards
                             · @primaryE1Count E1 channels
                         </div>
                     }
@@ -323,7 +324,7 @@
                         </div>
 
                         <div class="link-inventory-caption">
-                            STMs · @reverseCardCount link cards
+                            OPs · @reverseCardCount link cards
                             · @reverseE1Count E1 channels
                         </div>
                     }
@@ -359,7 +360,7 @@
                 {
                     <text>
                         @primaryCardCount cards,
-                        @primaryStmCount STMs and
+                        @primaryStmCount OPs and
                         @primaryE1Count E1 channels exist per direction.
                     </text>
                 }
@@ -390,7 +391,7 @@
 
                 <p class="text-muted">
                     Install a MUX at either endpoint and assign this
-                    endpoint’s STMs to its available STM ports.
+                    endpoint’s OPs to its available OP ports.
                 </p>
 
 

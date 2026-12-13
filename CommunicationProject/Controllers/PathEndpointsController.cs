@@ -173,7 +173,7 @@ public partial class PathEndpointsController : Controller
                 model.SiteId = target.SiteId;
 
                 model.EndpointDescription =
-                    $"Site {target.SiteId} — {target.E1.Link.Name} — " +
+                    $"Site {target.SiteId} — {target.E1.Link.DisplayName} — " +
                     $"E1/Port {target.E1.E1Number}";
             }
             catch (InvalidDataException exception)

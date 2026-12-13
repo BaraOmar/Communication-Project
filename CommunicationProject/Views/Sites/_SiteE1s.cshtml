@@ -67,7 +67,7 @@
                     <thead>
                         <tr>
                             <th scope="col">E1</th>
-                            <th scope="col">STM</th>
+                            <th scope="col">OP</th>
                             <th scope="col">Link</th>
                             <th scope="col">Remote site</th>
                             <th scope="col">Status</th>
@@ -85,9 +85,9 @@
                                 <td>
                                     @(e1.Stm == null
                                         ? "PDH"
-                                        : $"STM {e1.Stm.Number}")
+                                        : $"OP {e1.Stm.Number}")
                                 </td>
-                                <td>@e1.Link.Name</td>
+                                <td>@e1.Link.DisplayName</td>
                                 <td>@e1.Link.SiteToId</td>
                                 <td>
                                     <span class="site-e1-status status-@e1.Status.ToString().ToLowerInvariant()">

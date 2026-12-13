@@ -33,7 +33,7 @@ public class MuxPort
     public MuxPortStatus Status { get; set; }
         = MuxPortStatus.Available;
 
-    [Display(Name = "STM")]
+    [Display(Name = "OP")]
     public Guid? StmId { get; set; }
 
     [ForeignKey(nameof(StmId))]
@@ -43,7 +43,7 @@ public class MuxPort
     // Stores the actual selected physical STM: 29, 30, or 31.
     // Null when no physical STM is assigned.
     [Range(29, 31)]
-    [Display(Name = "Physical STM")]
+    [Display(Name = "Physical OP")]
     public int? PhysicalStmNumber { get; set; }
 
     [NotMapped]

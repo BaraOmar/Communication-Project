@@ -92,7 +92,7 @@ public class CrossConnectionsController : Controller
         int[] physicalNumbers = GetPhysicalStmNumbers(mux);
 
         if (mux.Model == MuxModel.Tellab && physicalNumbers.Length != 2)
-            return BadRequest("Configure this Tellab's two physical STM numbers.");
+            return BadRequest("Configure this Tellab's two physical OP numbers.");
 
         var assignedPort = await _context.MuxPorts
             .AsNoTracking()
@@ -256,7 +256,7 @@ public class CrossConnectionsController : Controller
             .Select(stm => new
             {
                 value = stm.Id,
-                text = "STM " + stm.Number
+                text = "OP " + stm.Number
             })
             .ToListAsync();
 
@@ -1478,7 +1478,7 @@ e1.ConnectedE1!.ConnectionType !=
         {
             ModelState.AddModelError(
                 nameof(model.LtuPortId),
-                "The SDH STM must be assigned to a MUX at this site.");
+                "The SDH OP must be assigned to a MUX at this site.");
 
             return null;
         }
@@ -1494,7 +1494,7 @@ e1.ConnectedE1!.ConnectionType !=
         {
             ModelState.AddModelError(
                 nameof(model.LtuPortId),
-                "Select an LTU port on the MUX holding the selected SDH STM.");
+                "Select an LTU port on the MUX holding the selected SDH OP.");
 
             return null;
         }
@@ -1623,7 +1623,7 @@ e1.ConnectedE1!.ConnectionType !=
         {
             ModelState.AddModelError(
                 nameof(model.OutgoingStmId),
-                "Incoming STM and outgoing STM must be different.");
+                "Incoming OP and outgoing OP must be different.");
         }
 
         if (model.IncomingE1Id.HasValue &&
@@ -1674,7 +1674,7 @@ e1.ConnectedE1!.ConnectionType !=
             ModelState.AddModelError(
                 nameof(model.IncomingE1Id),
                 "The selected incoming E1 does not belong " +
-                "to the selected STM or direct PDH link.");
+                "to the selected OP or direct PDH link.");
         }
 
         if (!string.Equals(
@@ -1731,7 +1731,7 @@ e1.ConnectedE1!.ConnectionType !=
             ModelState.AddModelError(
                 nameof(model.OutgoingE1Id),
                 "The selected outgoing E1 does not belong " +
-                "to the selected STM or direct PDH link.");
+                "to the selected OP or direct PDH link.");
         }
 
         if (!string.Equals(
@@ -1825,7 +1825,8 @@ e1.ConnectedE1!.ConnectionType !=
             {
                 StmId = port.StmId!.Value,
                 LinkId = port.Stm!.LinkId,
-                LinkName = port.Stm.Link.Name,
+                LinkName = CommunicationLink.FormatDisplayName(
+                    port.Stm.Link.Name, port.Stm.Link.SiteFromId, port.Stm.Link.SiteToId),
                 ConnectedSiteId = port.Stm.Link.SiteToId,
                 StmNumber = port.Stm.Number,
                 MuxName = port.MuxCard.Mux.Name,
@@ -2031,7 +2032,7 @@ e1.ConnectedE1!.ConnectionType !=
             {
                 ModelState.AddModelError(
                     fieldName,
-                    "The selected STM is not installed " +
+                    "The selected OP is not installed " +
                     "in a MUX at this site.");
 
                 return;

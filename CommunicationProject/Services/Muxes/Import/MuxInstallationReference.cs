@@ -25,7 +25,7 @@ public static class MuxInstallationReferenceParser
         @"(?<port>[0-9]+)\s*\)$");
 
     private static readonly Regex StmPattern = Pattern(
-        @"^STM\s*\(\s*(?<number>[1-9][0-9]*)\s*\)$");
+        @"^(?:STM|OP)\s*\(\s*(?<number>[1-9][0-9]*)\s*\)$");
 
     private static readonly Regex LinkPattern = Pattern(
         @"^\(\s*(?<from>[0-9]+)\s*-\s*(?<to>[0-9]+)\s*\)$");
@@ -75,8 +75,8 @@ public static class MuxInstallationReferenceParser
             stm.Groups["number"].Value.Length > 20)
         {
             error = row.Cells[5].Contains('/')
-                ? "Multiple STM candidates. Keep one STM in Field2."
-                : "STM not found. Field2 must contain STM (number).";
+                ? "Multiple OP candidates. Keep one OP in Field2."
+                : "OP not found. Field2 must contain OP (number).";
 
             return null;
         }

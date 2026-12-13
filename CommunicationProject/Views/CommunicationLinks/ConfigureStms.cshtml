@@ -1,13 +1,13 @@
 ﻿@model CommunicationProject.ViewModels.ConfigureStmsViewModel
 
 @{
-    ViewData["Title"] = "Configure STMs";
+    ViewData["Title"] = "Configure OPs";
 }
 
-<h1>Configure STMs</h1>
+<h1>Configure OPs</h1>
 
 <p class="text-muted">
-    Enter the number of STM units available at each site.
+    Enter the number of OP units available at each site.
 </p>
 
 <hr />
@@ -101,13 +101,13 @@
             </div>
 
             <div class="alert alert-info">
-                This step creates only STM records.
-                E1 channels will be generated separately for each selected STM.
+                This step creates only OP records.
+                E1 channels will be generated separately for each selected OP.
             </div>
 
             <button type="submit"
                     class="btn btn-primary">
-                Create STMs
+                Create OPs
             </button>
 
             <a asp-action="Details"

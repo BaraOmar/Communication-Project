@@ -39,13 +39,13 @@ public class PathEndpointPageViewModel : IValidatableObject
     [Display(Name = "Installed MUX")]
     public Guid? MuxId { get; set; }
 
-    [Display(Name = "Outgoing STM / PDH Link")]
+    [Display(Name = "Outgoing OP / PDH Link")]
     public string? ResourceKey { get; set; }
 
     [Display(Name = "Outgoing E1 / Port")]
     public Guid? E1Id { get; set; }
 
-    [Display(Name = "STM Card / Port")]
+    [Display(Name = "OP Card / Port")]
     public Guid? StmPortId { get; set; }
 
     [Required(ErrorMessage = "Select an LTU card and port.")]
@@ -96,7 +96,7 @@ public class PathEndpointPageViewModel : IValidatableObject
             if (string.IsNullOrWhiteSpace(ResourceKey))
             {
                 yield return new ValidationResult(
-                    "Select the outgoing STM or PDH link.",
+                    "Select the outgoing OP or PDH link.",
                     [nameof(ResourceKey)]);
             }
 

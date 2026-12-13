@@ -76,7 +76,7 @@ internal static class ExcelCommunicationLinkParser
                 stmCapacity <= 0)
             {
                 throw new InvalidDataException(
-                    $"Invalid STM capacity '{capacityText}'.");
+                    $"Invalid OP capacity '{capacityText}'.");
             }
 
             if (string.IsNullOrWhiteSpace(linkType))

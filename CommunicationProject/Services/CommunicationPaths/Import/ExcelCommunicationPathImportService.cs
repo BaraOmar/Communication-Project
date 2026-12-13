@@ -160,7 +160,7 @@ public sealed partial class ExcelCommunicationPathImportService
                 {
                     throw new InvalidDataException(
                         $"Data row {row.DataRowNumber}: " +
-                        $"STM address {row.StmNumber} is not assigned " +
+                        $"OP address {row.StmNumber} is not assigned " +
                         $"to the selected link at site {row.SiteFromId}.");
                 }
 
@@ -168,7 +168,7 @@ public sealed partial class ExcelCommunicationPathImportService
                 {
                     throw new InvalidDataException(
                         $"Data row {row.DataRowNumber}: " +
-                        $"STM address {row.StmNumber} is ambiguous. " +
+                        $"OP address {row.StmNumber} is ambiguous. " +
                         "Add a MuxName column to identify the installed MUX.");
                 }
 
@@ -193,7 +193,7 @@ public sealed partial class ExcelCommunicationPathImportService
             {
                 throw new InvalidDataException(
                     $"Data row {row.DataRowNumber}: " +
-                    "E1/STM not found or ambiguous.");
+                    "E1/OP not found or ambiguous.");
             }
 
             var local = channels[0];
@@ -283,7 +283,7 @@ public sealed partial class ExcelCommunicationPathImportService
                     ))
                 {
                     throw new InvalidDataException(
-                        $"Site {siteId}: the selected STM " +
+                        $"Site {siteId}: the selected OP " +
                         "is not installed correctly.");
                 }
             }

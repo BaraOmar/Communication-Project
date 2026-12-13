@@ -368,7 +368,7 @@
 
 
                             string nextLink =
-                                i < links.Length
+                                i < links.Length && i + 1 < sites.Count
                                     ? links[i]
                                     : "";
 
@@ -514,7 +514,7 @@
                                                     </small>
 
                                                     <strong>
-                                                        @previousLink
+                                                        @CommunicationLink.FormatDisplayName(previousLink, sites[i - 1], currentSiteId)
                                                     </strong>
 
                                                 </span>
@@ -532,7 +532,7 @@
                                                     </small>
 
                                                     <strong>
-                                                        @nextLink
+                                                        @CommunicationLink.FormatDisplayName(nextLink, currentSiteId, sites[i + 1])
                                                     </strong>
 
                                                 </span>
@@ -890,7 +890,7 @@
                                                     </span>
 
                                                     <strong>
-                                                        @currentLink
+                                                        @CommunicationLink.FormatDisplayName(currentLink, currentSiteId, nextSiteId)
                                                     </strong>
                                                 </div>
 

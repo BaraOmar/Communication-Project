@@ -36,7 +36,7 @@ public class E1 : IValidatableObject
     public CommunicationLink Link { get; set; } = null!;
 
 
-    [Display(Name = "STM")]
+    [Display(Name = "OP")]
     public Guid? StmId { get; set; }
 
     [ForeignKey(nameof(StmId))]
@@ -104,7 +104,7 @@ public class E1 : IValidatableObject
             StmId.Value == Guid.Empty)
         {
             yield return new ValidationResult(
-                "The selected STM is invalid.",
+                "The selected OP is invalid.",
                 new[] { nameof(StmId) });
         }
 

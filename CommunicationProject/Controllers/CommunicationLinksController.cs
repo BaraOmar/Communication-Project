@@ -341,7 +341,7 @@ else if (inventoryStatus == "not-generated")
         TempData["SuccessMessage"] =
             $"Capacity processing completed. " +
             $"{processedLinks} links configured, " +
-            $"{createdStms} STM records created, " +
+            $"{createdStms} OP records created, " +
             $"{createdE1s} E1 records created, " +
             $"{skippedLinks} links skipped, and " +
             $"{failedLinks} links failed.";
@@ -582,7 +582,7 @@ else if (inventoryStatus == "not-generated")
     public IActionResult ConfigureStms(Guid? id)
     {
         TempData["ErrorMessage"] =
-            "STMs and E1 channels are created automatically with the communication link.";
+            "OPs and E1 channels are created automatically with the communication link.";
 
         return id.HasValue
             ? RedirectToAction(nameof(Details), new { id })
@@ -593,7 +593,7 @@ else if (inventoryStatus == "not-generated")
     public IActionResult CreateE1Inventory(Guid? id)
     {
         TempData["ErrorMessage"] =
-            "E1 inventory is generated automatically for every STM.";
+            "E1 inventory is generated automatically for every OP.";
 
         return id.HasValue
             ? RedirectToAction(nameof(Details), new { id })
@@ -763,7 +763,7 @@ else if (inventoryStatus == "not-generated")
             await transaction.CommitAsync();
 
             TempData["SuccessMessage"] =
-                $"Communication link '{primaryLink.Name}' was updated in both directions.";
+                $"Communication link '{primaryLink.DisplayName}' was updated in both directions.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -893,7 +893,7 @@ else if (inventoryStatus == "not-generated")
         }
 
         string linkName =
-            links.First(link => link.Id == primaryId).Name;
+            links.First(link => link.Id == primaryId).DisplayName;
 
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
@@ -976,7 +976,7 @@ else if (inventoryStatus == "not-generated")
 
             ModelState.AddModelError(
                 string.Empty,
-                "The communication link and its related STM/E1 records could not be deleted.");
+                "The communication link and its related OP/E1 records could not be deleted.");
         }
 
         var linkForView = await GetPrimaryLinkAsync(primaryId, tracking: false);

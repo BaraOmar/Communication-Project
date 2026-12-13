@@ -11,7 +11,7 @@ public static class ExcelImportProfiles
         Key = "mux-installations",
         Name = "MUX Installations",
         Description =
-            "Import STM installations on MUX ports and save the original table.",
+            "Import OP installations on MUX ports and save the original table.",
 
         HeaderRow = 1,
 
@@ -93,7 +93,7 @@ new()
     Key = "communication-links",
     Name = "Communication Links",
     Description =
-        "Import communication links, STM capacity, and link types.",
+        "Import communication links, OP capacity, and link types.",
 
     HeaderRow = 1,
 
@@ -110,7 +110,7 @@ new()
             Key = "communication-links",
             Name = "Communication Links",
             Description =
-                "Import communication links, STM capacity, and link types.",
+                "Import communication links, OP capacity, and link types.",
 
             HeaderRow = 1,
 
