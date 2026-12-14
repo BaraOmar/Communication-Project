@@ -21,6 +21,28 @@
             <select asp-for="Category"
                     asp-items="Html.GetEnumSelectList<CardCategory>()"
                     class="form-select"></select>
+            <div id="naming" hidden>
+                <label asp-for="EthernetPrefix">Port naming</label>
+                <select asp-for="EthernetPrefix" class="form-select">
+                    <option value="">Choose names</option>
+                    <option value="LAN">LAN 1 – LAN 7</option>
+                    <option value="Ethernet">Ethernet 1 – Ethernet 7</option>
+                </select>
+            </div>
+            <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const category = document.getElementById('Category'), count = document.getElementById('PortCount');
+                function refresh() {
+                    const ethernet = category.value === '@((int)CardCategory.Ethernet)';
+                    document.getElementById('naming').hidden = !ethernet;
+                    document.getElementById('EthernetPrefix').required = ethernet;
+                    count.readOnly = ethernet;
+                    if (ethernet) count.value = 7;
+                }
+                category.addEventListener('change', refresh);
+                refresh();
+            });
+            </script>
         </div>
 
         @if (MuxStructureRules.UsesShelves(Model.Model))

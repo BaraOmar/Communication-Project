@@ -447,6 +447,7 @@ public sealed partial class ExcelCommunicationPathImportService
             hasExternalJoin ||
             endpoints.Any(e1 =>
                 e1.Status != E1OperationalStatus.Available ||
+                e1.EthernetPortId != null || e1.EthernetLaneId != null ||
                 e1.CrossConnectionState != E1CrossConnectionState.Available ||
                 e1.ConnectionGroupId.HasValue ||
                 e1.JoinE1Id.HasValue))

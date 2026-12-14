@@ -1,0 +1,76 @@
+@using CommunicationProject.Services
+@using CommunicationProject.Services.Muxes
+@model EthernetBatch
+<h2 class="h4 mt-4">@(Model.Port == null ? "Forward from" : "Terminate at") @Model.Site</h2>
+<p>Choose a distinct channel for every row. All forwarded channels must reach the same next site.
+    A reserved arrival must be confirmed on its own port. Mixed SDH/PDH pairs also need an LTU on the SDH MUX.</p>
+<form asp-action="Save" method="post" id="pairing">
+    <input type="hidden" name="group" value="@Model.Lines.First().GroupId" />
+    <input type="hidden" name="port" value="@Model.Port?.Id" />
+    <input type="hidden" name="token" value="@Model.Token" />
+    <input type="hidden" name="operation" value="pair" />
+    @for (int i = 0; i < Model.Lines.Count; i++)
+    {
+        var head = Model.Channels[Model.Lines[i].HeadId];
+        var choices = Model.Targets(head).ToList();
+        <fieldset class="border rounded p-3 mb-3">
+            <legend class="fs-6">@Model.Lines[i].Ordinal · @Model.Label(head)</legend>
+            <input type="hidden" name="pairs[@i].Incoming" value="@head.Id" />
+            <select required name="pairs[@i].Target" class="form-select target" aria-label="Target for path @(i+1)">
+                <option value="">Choose an E1</option>
+                @foreach (var e in choices)
+                {
+                    <option value="@e.Id">@(e == head ? "Confirm arrival · " : "")@Model.Label(e)</option>
+                }
+            </select>
+            @if (choices.Count == 0) { <p class="text-danger">No eligible target. Check reservations, installed OPs and destination capacity.</p> }
+            @if (choices.Any(e => e.StmId.HasValue != head.StmId.HasValue))
+            {
+                <select name="pairs[@i].Ltu" class="form-select mt-2" aria-label="Mixed pair LTU">
+                    <option value="">LTU for mixed pair only</option>
+                    @foreach (var t in Model.Ltus)
+                    {
+                        <option value="@t.Id">@t.MuxCard.Mux.Name · @MuxDisplay.LtuLabel(t.MuxCard.Mux.Model,t.MuxCard.ShelfNumber,t.MuxCard.SlotNumber,t.PortNumber)</option>
+                    }
+                </select>
+                <input name="pairs[@i].Physical" type="number" min="29" max="31" class="form-control mt-2" placeholder="Tellab only · physical OP 29–31" />
+            }
+        </fieldset>
+    }
+    <button type="button" class="btn btn-primary" id="review">Review pairs</button>
+    <dialog class="border rounded p-4" style="max-width:min(90vw,60rem)">
+        <h3>Confirm @Model.Lines.Count pairs at @Model.Site</h3>
+        <ol></ol>
+        <button type="button" class="btn btn-outline-secondary" id="revise">Edit</button>
+        <button class="btn btn-success">Save entire site</button>
+    </dialog>
+</form>
+<script>
+(() => {
+    const form = document.getElementById('pairing'), dialog = form.querySelector('dialog');
+    const targets = [...form.querySelectorAll('.target')];
+    form.addEventListener('change', () => {
+        for (const select of targets)
+            for (const option of select.options)
+                option.disabled = !!option.value && targets.some(other => other !== select && other.value === option.value);
+    });
+    function review() {
+        if (!form.reportValidity()) return;
+        const list = dialog.querySelector('ol');
+        list.replaceChildren();
+        for (const row of form.querySelectorAll('fieldset')) {
+            const item = document.createElement('li');
+            const picks = [...row.querySelectorAll('select')].filter(s => s.value).map(s => s.selectedOptions[0].text);
+            item.textContent = row.querySelector('legend').textContent + ' → ' + picks.join(' · ') + ' ' +
+                (row.querySelector('input[type=number]')?.value || '');
+            list.appendChild(item);
+        }
+        dialog.showModal();
+    }
+    form.addEventListener('submit', event => {
+        if (!dialog.open) { event.preventDefault(); review(); }
+    });
+    document.getElementById('review').onclick = review;
+    document.getElementById('revise').onclick = () => dialog.close();
+})();
+</script>

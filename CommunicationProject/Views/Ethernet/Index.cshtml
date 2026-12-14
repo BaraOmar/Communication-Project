@@ -1,0 +1,180 @@
+@using CommunicationProject.Services
+@using CommunicationProject.Services.Muxes
+@using CommunicationProject.Security
+@model EthernetBatch
+@{
+    ViewData["Title"] = "Ethernet paths";
+    var edit = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Operator);
+    var p = Model.Port;
+    var lines = Model.Lines;
+    var first = lines.FirstOrDefault();
+    var group = first?.GroupId;
+    var ports = (List<MuxPort>)ViewBag.Ports;
+    var history = (List<EthernetLane>)ViewBag.History;
+    bool search = ViewBag.Search || !edit;
+}
+<div class="container py-4">
+    <nav class="mb-4 d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-controller="@(search ? "SearchPath" : "CrossConnections")"
+           asp-action="@(search ? "Index" : "Create")">Normal E1</a>
+        <a class="btn btn-primary" asp-action="Index" asp-route-search="@search">Ethernet E1</a>
+        <a class="btn btn-link" asp-controller="SearchPath" asp-action="Index">Search Path</a>
+    </nav>
+    <h1>Ethernet paths</h1>
+    @if (TempData["EthernetError"] is string error) { <div class="alert alert-danger">@error</div> }
+    @if (TempData["EthernetSuccess"] is string ok) { <div class="alert alert-success">@ok</div> }
+
+    @if (first != null)
+    {
+        <h2 class="h5 mt-4">Group @group</h2>
+        <p>@first.Source → @(first.Destination ?? $"Open at {Model.Site}")</p>
+        <p><strong>@(lines.Any(l => !l.Released && !Model.Intact(l)) ? "Disconnected" : EthernetBatch.State(lines))</strong> · @lines.Count original · @lines.Count(l => !l.Released) active ·
+            @lines.Count(l => Model.Intact(l) && l.DestinationId != null) connected end to end</p>
+        @foreach (var l in lines)
+        {
+            <details class="border rounded p-2 mb-2">
+                <summary>E1 path @l.Ordinal · @l.Hops.First().Label · @(l.Released ? "Released · historical trace" : !Model.Intact(l) ? "Disconnected · inspect live inventory" : l.DestinationId == null ? "Incomplete" : "Connected")</summary>
+                <ol class="my-3">
+                    @foreach (var h in l.Hops)
+                    {
+                        <li><strong>@h.Operation</strong> · @h.Label @h.Ltu
+                            @if (!l.Released)
+                            {
+                                <a asp-controller="E1s" asp-action="Details" asp-route-id="@h.E1Id">Details</a>
+                            }
+                        </li>
+                    }
+                </ol>
+                @if (edit && !l.Released)
+                {
+                    <form asp-action="Save" method="post" onsubmit="return confirm('Release this entire E1 path only? Reservations will remain.')">
+                        <input type="hidden" name="token" value="@Model.Token" />
+                        <input type="hidden" name="port" value="@p?.Id" />
+                        <input type="hidden" name="group" value="@group" />
+                        <input type="hidden" name="selected" value="@l.Id" />
+                        <button class="btn btn-outline-danger btn-sm" name="operation" value="one">Release path @l.Ordinal</button>
+                    </form>
+                }
+            </details>
+        }
+        @if (edit && lines.Any(l => !l.Released))
+        {
+            <form asp-action="Save" method="post" onsubmit="return confirm('Release all active E1 paths in this group? Reservations will remain.')">
+                <input type="hidden" name="token" value="@Model.Token" />
+                <input type="hidden" name="port" value="@p?.Id" />
+                <input type="hidden" name="group" value="@group" />
+                <button class="btn btn-outline-danger mt-2" name="operation" value="all">Release group</button>
+            </form>
+        }
+    }
+    @if (group == null || (Model.Open && edit))
+    {
+        <form asp-action="Index" method="get" class="my-4">
+            <input type="hidden" name="group" value="@group" />
+            <input type="hidden" name="search" value="@search.ToString()" />
+            <label class="form-label" for="port">@(group == null ? "Source or managed port" : $"Next operation at {Model.Site}") · Site / MUX / Card / Port</label>
+            <div class="input-group">
+                <select id="port" name="port" class="form-select">
+                    <option value="">@(group == null ? "All groups" : "Intermediate site · choose outgoing E1s")</option>
+                    @foreach (var option in ports)
+                    {
+                        <option value="@option.Id" selected="@(option.Id == p?.Id)">@(group == null ? "" : "Terminate at ")@EthernetBatch.Name(option)</option>
+                    }
+                </select>
+                <button class="btn btn-primary">Open</button>
+            </div>
+        </form>
+    }
+    @if (p != null)
+    {
+        <h2 class="h5"><a asp-controller="Muxes" asp-action="Details" asp-route-id="@p.MuxCard.MuxId">@EthernetBatch.Name(p)</a></h2>
+        <p>Configured @(p.EthernetNumber?.ToString() ?? "—") · Required @Model.Required · Assigned @Model.Assigned.Count ·
+            Connected / in use @Model.Assigned.Count(e => e.EthernetLaneId != null) · Available reserved @Model.Free ·
+            Unassigned @(Model.Required - Model.Assigned.Count)</p>
+        @foreach (var e in Model.Assigned)
+        {
+            <div class="d-flex flex-wrap gap-2 border-bottom py-2 align-items-center">
+                <a asp-controller="E1s" asp-action="Details" asp-route-id="@e.Id">@Model.Label(e)</a>
+                @if (e.EthernetLaneId != null)
+                {
+                    var active = history.Concat(lines).FirstOrDefault(l => l.Id == e.EthernetLaneId);
+                    <strong>In use</strong>
+                    @if (active != null)
+                    {
+                        <a asp-action="Index" asp-route-group="@active.GroupId">Group @active.GroupId · Path @active.Ordinal</a>
+                    }
+                }
+                else
+                {
+                    <span>Reserved · @(Model.IsAvailable(e) ? "Available" : "Unavailable")</span>
+                    @if (edit && group == null)
+                    {
+                        <form asp-action="Save" method="post" onsubmit="return confirm('Remove this reservation?')">
+                            <input type="hidden" name="port" value="@p.Id" />
+                            <input type="hidden" name="token" value="@Model.Token" />
+                            <input type="hidden" name="selected" value="@e.Id" />
+                            <button class="btn btn-sm btn-outline-danger" name="operation" value="remove">Remove assignment</button>
+                        </form>
+                    }
+                }
+            </div>
+        }
+        @if (edit && group == null)
+        {
+            <form asp-action="Save" method="post" class="my-3">
+                <input type="hidden" name="port" value="@p.Id" />
+                <input type="hidden" name="token" value="@Model.Token" />
+                <button class="btn btn-success" name="operation" value="start" disabled="@(!Model.CanStart)">Start with all @Model.Assigned.Count E1s</button>
+                @if (!Model.CanStart) { <p>Fully reserve free E1s to one next site. Both ends need installed OPs.</p> }
+            </form>
+            <details open="@(p.EthernetNumber == null)" class="my-4 border rounded p-3">
+                <summary>Configure and reserve E1s</summary>
+                <form asp-action="Save" method="post">
+                    <input type="hidden" name="port" value="@p.Id" />
+                    <input type="hidden" name="token" value="@Model.Token" />
+                    <label class="my-2">Even number <input name="number" type="number" required min="2" step="2" value="@p.EthernetNumber" /></label>
+                    <p>Reserve half the number. Select the full count on first save. You can increase the number and fill the extra places later.</p>
+                    <div style="max-height:18rem; overflow:auto">
+                        @foreach (var e in Model.Options)
+                        {
+                            <label class="d-block"><input type="checkbox" name="assign" value="@e.Id" /> @Model.Label(e)</label>
+                        }
+                    </div>
+                    <output id="count" class="d-block my-2"></output>
+                    <button class="btn btn-primary" name="operation" value="configure">Save configuration and selections</button>
+                </form>
+                <script>
+                    const countOutput = document.getElementById('count'), configForm = countOutput.form;
+                    function updateCount() {
+                        countOutput.textContent = configForm.querySelectorAll(':checked').length + ' selected · ' +
+                            (configForm.elements.number.value / 2 - @Model.Assigned.Count) + ' additional E1s needed';
+                    }
+                    configForm.addEventListener('input',updateCount);
+                    updateCount();
+                </script>
+            </details>
+        }
+    }
+    @if (Model.Open && edit)
+    {
+        <partial name="_Pairs" model="Model" />
+    }
+    @if (group == null)
+    {
+        <h2 class="h4 mt-5">Trace Ethernet groups</h2>
+        <form asp-action="Index" method="get" class="input-group mb-3">
+            <input type="hidden" name="search" value="true" />
+            <input name="q" value="@ViewBag.Query" class="form-control" placeholder="Group, site, MUX, link, OP or E1" aria-label="Find paths" />
+            <button class="btn btn-outline-primary">Search</button>
+        </form>
+        @if (!history.Any()) { <p>No matching paths.</p> }
+        @foreach (var g in history.GroupBy(l => l.GroupId))
+        {
+            <div class="border-top py-3">
+                <a asp-action="Index" asp-route-group="@g.Key" asp-route-search="@search">@g.Key</a>
+                · @EthernetBatch.State(g) · @g.Count(l => !l.Released) / @g.Count() active
+                <div>@g.First().Source → @(g.First().Destination ?? g.First().Hops.Last().Site)</div>
+            </div>
+        }
+    }
+</div>

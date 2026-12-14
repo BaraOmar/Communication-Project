@@ -22,6 +22,7 @@ public class CommunicationDbContext
     public DbSet<Stm> Stms { get; set; }
 
     public DbSet<E1> E1s { get; set; }
+    public DbSet<EthernetLane> EthernetLanes => Set<EthernetLane>();
 
     public DbSet<CommunicationPath> CommunicationPaths { get; set; }
     public DbSet<CommunicationPathSegment> CommunicationPathSegments { get; set; }
@@ -48,6 +49,13 @@ public class CommunicationDbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<E1>().HasOne(e => e.EthernetPort).WithMany()
+            .HasForeignKey(e => e.EthernetPortId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<E1>().HasOne(e => e.EthernetLane).WithMany()
+            .HasForeignKey(e => e.EthernetLaneId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<MuxPort>().ToTable(t => t.HasCheckConstraint(
+            "CK_EthernetNumber", "EthernetNumber IS NULL OR (EthernetNumber > 0 AND EthernetNumber % 2 = 0)"));
+
 
         ConfigureSite(modelBuilder);
         ConfigureCommunicationLink(modelBuilder);

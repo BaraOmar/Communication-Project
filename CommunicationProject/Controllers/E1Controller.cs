@@ -310,6 +310,7 @@ public class E1sController : Controller
 
         var e1 = await _context.E1s
             .AsNoTracking()
+            .Include(item => item.EthernetLane)
 
             .Include(item => item.Link)
                 .ThenInclude(link => link.SiteFrom)
@@ -439,6 +440,11 @@ public class E1sController : Controller
         {
             return NotFound();
         }
+
+        if (e1.EthernetLaneId != null || e1.EthernetPortId != null ||
+            await _context.E1s.AnyAsync(x => x.Id == e1.ConnectedE1Id &&
+                (x.EthernetLaneId != null || x.EthernetPortId != null)))
+            ModelState.AddModelError("", "Release Ethernet reservations and paths on this link channel first.");
 
         if (!Enum.IsDefined(model.ConnectionType))
         {

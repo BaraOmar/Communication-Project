@@ -121,6 +121,12 @@
                         <div class="d-flex flex-wrap gap-2 mb-3">
                             @foreach (var port in card.Ports.OrderBy(p => p.PortNumber))
                             {
+                                if (card.Category == CardCategory.Ethernet)
+                                {
+                                    <a class="btn btn-outline-primary" asp-controller="Ethernet" asp-action="Index"
+                                       asp-route-port="@port.Id">@card.EthernetPrefix @port.PortNumber</a>
+                                    continue;
+                                }
                                 string label = card.Category == CardCategory.STM
                                     ? MuxDisplay.StmLabel(
                                         Model.Model,

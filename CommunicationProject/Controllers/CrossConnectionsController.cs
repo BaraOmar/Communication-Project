@@ -287,6 +287,8 @@ public class CrossConnectionsController : Controller
         var baseQuery = _context.E1s
             .AsNoTracking()
             .Where(e1 =>
+                e1.EthernetPortId == null && e1.EthernetLaneId == null &&
+                e1.ConnectedE1!.EthernetPortId == null && e1.ConnectedE1.EthernetLaneId == null &&
                 e1.LinkId == linkId.Value &&
                 (
                     stmId.HasValue
@@ -555,6 +557,10 @@ e1.ConnectedE1!.ConnectionType !=
 
             ValidateIncomingE1(model, incomingE1);
             ValidateOutgoingE1(model, outgoingE1);
+            if (new[] { incomingE1, outgoingE1, incomingE1?.ConnectedE1, outgoingE1?.ConnectedE1 }
+                .Any(e => e?.EthernetPortId != null || e?.EthernetLaneId != null))
+                ModelState.AddModelError("", "A selected channel belongs to Ethernet. Refresh the channel list.");
+
 
             var selectedEndpointIds = new[]
     {

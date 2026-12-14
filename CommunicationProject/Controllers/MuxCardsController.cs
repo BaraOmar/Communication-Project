@@ -60,6 +60,8 @@ public class MuxCardsController : Controller
             return NotFound();
         }
 
+        if (card.Category == CardCategory.Ethernet)
+            return RedirectToAction("Index", "Ethernet", new { port = card.Ports.OrderBy(p => p.PortNumber).First().Id });
         return View(card);
     }
     [HttpGet]
@@ -121,6 +123,14 @@ public class MuxCardsController : Controller
 
         model.MuxName = mux.Name;
         model.Model = mux.Model;
+        if (model.Category == CardCategory.Ethernet)
+        {
+            model.PortCount = 7;
+            if (model.EthernetPrefix is not ("LAN" or "Ethernet"))
+                ModelState.AddModelError("", "Choose LAN or Ethernet for the seven ports.");
+        }
+        else model.EthernetPrefix = null;
+
 
         if (!MuxStructureRules.IsSupported(mux.Model) ||
             MuxStructureRules.HasFixedStructure(mux.Model))
@@ -163,6 +173,7 @@ public class MuxCardsController : Controller
 
         var newCard = new MuxCard
         {
+            EthernetPrefix = model.EthernetPrefix,
             Id = Guid.NewGuid(),
             MuxId = mux.Id,
             Category = model.Category,

@@ -22,6 +22,8 @@ public class MuxPort
         ErrorMessage = "Port number must be at least 1.")]
     [Display(Name = "Port Number")]
     public int PortNumber { get; set; }
+    public int? EthernetNumber { get; set; }
+    [Timestamp] public byte[] Version { get; set; } = [];
 
     [Display(Name = "E1")]
     public Guid? E1Id { get; set; }

@@ -26,6 +26,11 @@ internal static class MuxDeletion
         if (mux == null)
             return null;
 
+        if (await context.MuxPorts.AnyAsync(p => p.MuxCard.MuxId == muxId &&
+            context.E1s.Any(e => (e.EthernetPortId != null || e.EthernetLaneId != null) &&
+                (e.EthernetPortId == p.Id || e.Id == p.E1Id || (p.StmId != null && e.StmId == p.StmId))), cancellationToken))
+            throw new EthernetError("Release Ethernet paths and reservations on this MUX first.");
+
         // PathEndpoints requires a MUX port. Remove only the physical
         // terminations on the selected MUX and keep the customer path intact.
         var terminations = await context.PathEndpoints

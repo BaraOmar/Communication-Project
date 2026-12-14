@@ -79,6 +79,9 @@ public class MuxTypesController : Controller
             IsRequired = card.IsRequired
         }).ToList();
 
+        if (cards.Any(c => c.Category == CardCategory.Ethernet))
+            ModelState.AddModelError("", "Add Ethernet cards from the installed MUX to select port names.");
+
         foreach (string error in MuxStructureRules.Validate(selectedModel, cards))
             ModelState.AddModelError(string.Empty, error);
 

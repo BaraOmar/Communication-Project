@@ -19,6 +19,7 @@ public class MuxCard
     [Required]
     [Display(Name = "Card Category")]
     public CardCategory Category { get; set; }
+    [MaxLength(8)] public string? EthernetPrefix { get; set; }
 
 
     public MuxSection Section { get; set; }

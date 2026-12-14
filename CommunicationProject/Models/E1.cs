@@ -12,6 +12,12 @@ public class E1 : IValidatableObject
     [Key]
     [Display(Name = "E1 ID")]
     public Guid Id { get; set; }
+    [Timestamp] public byte[] Version { get; set; } = [];
+    public Guid? EthernetPortId { get; set; }
+    public MuxPort? EthernetPort { get; set; }
+    public Guid? EthernetLaneId { get; set; }
+    public EthernetLane? EthernetLane { get; set; }
+
 
 
     [Required(ErrorMessage = "E1 number is required.")]

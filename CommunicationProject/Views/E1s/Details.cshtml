@@ -5,7 +5,8 @@
 @{
     ViewData["Title"] = "E1 Details";
 
-    string stateText =
+    string stateText = Model.EthernetLaneId != null ? "Ethernet active" :
+        Model.EthernetPortId != null ? "Ethernet reserved" :
         Model.CrossConnectionState switch
         {
             E1CrossConnectionState.CrossConnected =>
@@ -43,6 +44,17 @@
 
 
 <div class="e1-details-page">
+    @if (Model.EthernetPortId.HasValue)
+    {
+        <a class="btn btn-outline-primary" asp-controller="Ethernet" asp-action="Index"
+           asp-route-port="@Model.EthernetPortId">Ethernet reservation</a>
+    }
+    @if (Model.EthernetLane is { } lane)
+    {
+        <a class="btn btn-primary" asp-controller="Ethernet" asp-action="Index"
+           asp-route-group="@lane.GroupId">Trace group @lane.GroupId · Path @lane.Ordinal</a>
+    }
+
 
     <!-- Page Header -->
     <div class="e1-details-top">

@@ -920,6 +920,12 @@ else if (inventoryStatus == "not-generated")
                     e1.LinkId == reverseId)
                 .ToListAsync();
 
+            if (e1Channels.Any(e => e.EthernetPortId != null || e.EthernetLaneId != null))
+            {
+                TempData["ErrorMessage"] = "Release the link's Ethernet paths and reservations first.";
+                return RedirectToAction("Index");
+            }
+
             // Break circular E1 relationships before deleting E1 rows.
             foreach (var e1 in e1Channels)
             {

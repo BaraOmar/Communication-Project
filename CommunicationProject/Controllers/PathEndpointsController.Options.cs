@@ -362,6 +362,8 @@ public partial class PathEndpointsController
         var rows = await _context.E1s
             .AsNoTracking()
             .Where(e1 =>
+                e1.EthernetPortId == null && e1.EthernetLaneId == null &&
+                e1.ConnectedE1!.EthernetPortId == null && e1.ConnectedE1.EthernetLaneId == null &&
                 e1.LinkId == resource.LinkId &&
                 e1.StmId == resource.StmId &&
                 e1.Status == E1OperationalStatus.Available &&

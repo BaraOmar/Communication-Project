@@ -17,6 +17,7 @@ public class CreateMuxCardViewModel
     [EnumDataType(typeof(CardCategory))]
     [Display(Name = "Card Category")]
     public CardCategory Category { get; set; }
+    public string? EthernetPrefix { get; set; }
 
     [Range(0, 1000)]
     [Display(Name = "Shelf Number")]

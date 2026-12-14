@@ -340,6 +340,8 @@
 
 
                             string stateText =
+                                item.EthernetLaneId != null ? "Ethernet active" :
+                                item.EthernetPortId != null ? "Ethernet reserved" :
                                 item.CrossConnectionState switch
                                 {
                                     E1CrossConnectionState.CrossConnected =>
@@ -469,7 +471,7 @@
                                 <td>
 
                                     <span class="e1-state">
-                                        @item.Status
+                                        @(item.EthernetPortId != null && item.EthernetLaneId == null ? "Reserved" : item.Status.ToString())
                                     </span>
 
                                 </td>

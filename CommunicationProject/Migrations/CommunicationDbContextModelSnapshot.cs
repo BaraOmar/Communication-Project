@@ -335,6 +335,12 @@ namespace CommunicationProject.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<Guid?>("EthernetLaneId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EthernetPortId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("JoinE1Id")
                         .HasColumnType("uniqueidentifier");
 
@@ -351,6 +357,12 @@ namespace CommunicationProject.Migrations
                     b.Property<Guid?>("StmId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<DateTime?>("VisitDate")
                         .HasColumnType("datetime2");
 
@@ -366,6 +378,10 @@ namespace CommunicationProject.Migrations
 
                     b.HasIndex("ConnectionGroupId");
 
+                    b.HasIndex("EthernetLaneId");
+
+                    b.HasIndex("EthernetPortId");
+
                     b.HasIndex("LinkId", "E1Number")
                         .IsUnique()
                         .HasFilter("[StmId] IS NULL");
@@ -378,6 +394,55 @@ namespace CommunicationProject.Migrations
                         {
                             t.HasCheckConstraint("CK_E1s_CrossConnectionState", "[CrossConnectionState] IN ('Available', 'CrossConnected', 'ExtendExistingPath')");
                         });
+                });
+
+            modelBuilder.Entity("CommunicationProject.Models.EthernetLane", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Destination")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("DestinationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Released")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Trace")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId", "Ordinal")
+                        .IsUnique();
+
+                    b.ToTable("EthernetLanes");
                 });
 
             modelBuilder.Entity("CommunicationProject.Models.LinkType", b =>
@@ -449,6 +514,10 @@ namespace CommunicationProject.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
 
+                    b.Property<string>("EthernetPrefix")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
                     b.Property<bool>("IsRequired")
                         .HasColumnType("bit");
 
@@ -513,6 +582,9 @@ namespace CommunicationProject.Migrations
                     b.Property<Guid?>("E1Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("EthernetNumber")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("MuxCardId")
                         .HasColumnType("uniqueidentifier");
 
@@ -532,6 +604,12 @@ namespace CommunicationProject.Migrations
                     b.Property<Guid?>("StmId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
                     b.HasIndex("E1Id")
@@ -545,7 +623,10 @@ namespace CommunicationProject.Migrations
                     b.HasIndex("MuxCardId", "PortNumber")
                         .IsUnique();
 
-                    b.ToTable("MuxPorts");
+                    b.ToTable("MuxPorts", t =>
+                        {
+                            t.HasCheckConstraint("CK_EthernetNumber", "EthernetNumber IS NULL OR (EthernetNumber > 0 AND EthernetNumber % 2 = 0)");
+                        });
                 });
 
             modelBuilder.Entity("CommunicationProject.Models.MuxType", b =>
@@ -972,6 +1053,16 @@ namespace CommunicationProject.Migrations
                         .HasForeignKey("CommunicationProject.Models.E1", "ConnectedE1Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("CommunicationProject.Models.EthernetLane", "EthernetLane")
+                        .WithMany()
+                        .HasForeignKey("EthernetLaneId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CommunicationProject.Models.MuxPort", "EthernetPort")
+                        .WithMany()
+                        .HasForeignKey("EthernetPortId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("CommunicationProject.Models.CommunicationLink", "Link")
                         .WithMany("E1Channels")
                         .HasForeignKey("LinkId")
@@ -984,6 +1075,10 @@ namespace CommunicationProject.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("ConnectedE1");
+
+                    b.Navigation("EthernetLane");
+
+                    b.Navigation("EthernetPort");
 
                     b.Navigation("Link");
 

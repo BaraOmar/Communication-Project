@@ -276,6 +276,8 @@ public class MuxPortsController : Controller
         return _context.E1s
             .AsNoTracking()
             .Where(e1 =>
+                e1.EthernetPortId == null && e1.EthernetLaneId == null &&
+                e1.ConnectedE1!.EthernetPortId == null && e1.ConnectedE1.EthernetLaneId == null &&
                 e1.StmId.HasValue &&
                 e1.Link.SiteFromId == siteId &&
                 e1.LinkId == e1.Stm!.LinkId &&
@@ -532,6 +534,7 @@ public class MuxPortsController : Controller
         bool inUse = await _context.E1s.AnyAsync(e1 =>
             e1.StmId == port.StmId &&
             (
+                e1.EthernetPortId != null || e1.EthernetLaneId != null ||
                 e1.ConnectionGroupId != null ||
                 e1.JoinE1Id != null ||
                 e1.Status != E1OperationalStatus.Available ||
@@ -552,7 +555,7 @@ public class MuxPortsController : Controller
         if (inUse || hasLtuAssignments || port.E1Id.HasValue)
         {
             TempData["ErrorMessage"] =
-                "Release this OP's customer connections and LTU assignments first.";
+                "Release this OP's Ethernet reservations, connections and LTU assignments first.";
 
             return RedirectToAction(
                 "Details", "MuxCards", new { id = port.MuxCardId });

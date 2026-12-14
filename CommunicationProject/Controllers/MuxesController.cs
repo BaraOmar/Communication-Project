@@ -187,6 +187,9 @@ public class MuxesController : Controller
             IsRequired = card.IsRequired
         }).ToList();
 
+        if (definitions.Any(c => c.Category == CardCategory.Ethernet))
+            ModelState.AddModelError("", "Add Ethernet cards from the installed MUX to select port names.");
+
         if (type == null)
         {
             ModelState.AddModelError(
@@ -419,8 +422,16 @@ public class MuxesController : Controller
     public async Task<IActionResult> Delete(
         Guid id, string siteId, CancellationToken cancellationToken)
     {
-        var mux = await MuxDeletion.DeleteAsync(
-            _context, id, siteId, cancellationToken);
+        Mux? mux;
+        try
+        {
+            mux = await MuxDeletion.DeleteAsync(_context, id, siteId, cancellationToken);
+        }
+        catch (CommunicationProject.Services.EthernetError ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction("Details", "Sites", new { id = siteId });
+        }
 
         if (mux == null)
             return NotFound();

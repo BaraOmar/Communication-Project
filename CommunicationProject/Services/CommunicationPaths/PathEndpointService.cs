@@ -210,6 +210,7 @@ public sealed class PathEndpointService
             foreach (var e1 in new[] { endpoint, opposite })
             {
                 Require(
+                    e1.EthernetPortId == null && e1.EthernetLaneId == null &&
                     e1.Status == E1OperationalStatus.Available &&
                     e1.CrossConnectionState ==
                         E1CrossConnectionState.Available &&
